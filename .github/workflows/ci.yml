@@ -32,7 +32,7 @@ jobs:
         run: uv sync --python ${{ matrix.python-version }} --extra dev
 
       - name: Lint with ruff
-        run: uv run ruff check src tests
+        run: uv run --no-sync ruff check src tests
 
       - name: Run pytest suite
-        run: uv run pytest -v
+        run: uv run --no-sync pytest -v
