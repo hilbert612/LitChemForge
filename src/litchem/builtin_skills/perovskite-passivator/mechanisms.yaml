@@ -1,0 +1,21 @@
+mechanisms:
+  - tag: DEFECT_COORDINATION_PASSIVATION
+    description: >-
+      Lewis-base/acid coordination to undercoordinated Pb2+ or halide vacancies,
+      suppressing deep-level traps (e.g., XPS Pb 4f shift, FTIR, DFT binding energy).
+  - tag: LOW_DIMENSIONAL_2D_CAPPING
+    description: >-
+      Formation of 2D/quasi-2D Ruddlesden-Popper or Dion-Jacobson capping phases
+      at grain boundaries or top surfaces (e.g., GIWAXS, low-angle XRD, PL).
+  - tag: ION_MIGRATION_SUPPRESSION
+    description: >-
+      Immobilization of mobile halide/A-site ions and reduced hysteresis or aging
+      degradation (e.g., ToF-SIMS, TPV/TPC, activation energy Ea).
+  - tag: BAND_ALIGNMENT_WORK_FUNCTION
+    description: >-
+      Surface dipole modulation, band bending, and improved carrier selectivity
+      at the perovskite/transport-layer interface (e.g., UPS, KPFM).
+  - tag: MOISTURE_THERMAL_BARRIER
+    description: >-
+      Hydrophobic surface barrier or suppressed volatile decomposition under
+      humidity and thermal stress (e.g., Water Contact Angle, TGA, damp-heat XRD).

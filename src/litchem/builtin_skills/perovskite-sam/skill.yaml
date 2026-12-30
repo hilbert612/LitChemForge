@@ -1,0 +1,8 @@
+name: perovskite-sam
+version: "1.0.0"
+primary_category: SAM
+description: >-
+  Domain skill for self-assembled monolayer (SAM) hole-selective contacts in
+  inverted (p-i-n) perovskite solar cells. Provides Terminal/Linker/Anchor
+  structural schema, SMARTS auto-tagging rules, and a 6-tag controlled
+  mechanism vocabulary.

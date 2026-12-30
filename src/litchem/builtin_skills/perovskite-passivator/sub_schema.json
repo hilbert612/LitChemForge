@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Perovskite Passivator Secondary Structure Annotation",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "functional_group": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Primary coordinating or ionic headgroup (e.g., primary_ammonium, phosphine_oxide, carbonyl_lewis_base)."
+    },
+    "counterion": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Preserved counterion if ionic salt (e.g., iodide, bromide, chloride, tetrafluoroborate)."
+    },
+    "scaffold": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Organic backbone motif (e.g., phenethyl, fluoro_aryl, alkyl_chain)."
+    },
+    "smarts_verified": {
+      "type": "boolean",
+      "description": "Whether RDKit SMARTS rules verified required passivator motifs."
+    }
+  },
+  "required": ["smarts_verified"]
+}

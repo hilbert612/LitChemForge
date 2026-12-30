@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use LitChemForge in your research, please cite it using the metadata below."
+type: software
+title: "LitChemForge: Deterministic Chemical Curation Engine and Pairwise Literature Evidence Graph"
+authors:
+  - family-names: "WANG"
+    given-names: "Ning"
+version: "0.1.0"
+date-released: "2026-12-24"
+license: "Apache-2.0"
+repository-code: "https://github.com/hilbert612/LitChemForge"
+url: "https://hilbert612.github.io/LitChemForge/"
+keywords:
+  - cheminformatics
+  - perovskite
+  - energy-materials
+  - literature-curation
+  - model-context-protocol
+  - rdkit

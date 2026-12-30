@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Perovskite SAM Secondary Structure Annotation",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "terminal_group": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Hole-transporting head/terminal moiety (e.g., carbazole, dimethyl_carbazole, F_benzocarbazole)."
+    },
+    "linker": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Spacer connecting terminal moiety and anchoring group (e.g., ethyl_C2, butyl_C4, hexyl_C6)."
+    },
+    "anchor_group": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Substrate-binding anchoring group (e.g., phosphonic_acid, carboxylic_acid)."
+    },
+    "smarts_verified": {
+      "type": "boolean",
+      "description": "Whether RDKit SMARTS rules verified required structural motifs."
+    }
+  },
+  "required": ["smarts_verified"]
+}

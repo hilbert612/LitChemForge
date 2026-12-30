@@ -1,0 +1,8 @@
+name: perovskite-passivator
+version: "1.0.0"
+primary_category: Passivation
+description: >-
+  Domain skill for surface and buried-interface defect passivators (e.g., ammonium
+  halide salts such as PEAI/PEABr, Lewis bases such as TOPO/urea derivatives) in
+  p-i-n and n-i-p perovskite solar cells. Demonstrates counterion-preserving SMARTS
+  tagging without modifying LitChemForge core code.

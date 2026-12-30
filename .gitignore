@@ -1,0 +1,33 @@
+# Python & Virtual Environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+dist/
+build/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+uv.lock
+
+# Secrets & Environment
+.env
+.env.*
+
+# Internal pre-development design drafts
+_design/
+
+# Local LitChemForge workspace runtime artifacts
+raw_vault/
+exports/
+_demo_pdfs/
+db/index.sqlite
+*.sqlite
+*.sqlite3
+*.tmp
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

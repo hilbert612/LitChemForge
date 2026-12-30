@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LitChemForge — Deterministic Chemical Curation Engine &amp; Pairwise Evidence Graph</title>
+<meta name="description" content="Local-first deterministic chemical curation engine, RDKit validation gate, and pairwise literature evidence graph for perovskite and energy materials research (MCP + CLI + Companion Canvas).">
+<style>
+  :root {
+    --bg: #F8FAFC;
+    --surface: #FFFFFF;
+    --subtle: #F1F5F9;
+    --ink: #0F172A;
+    --ink-2: #475569;
+    --muted: #64748B;
+    --border: #E2E8F0;
+    --border-strong: #CBD5E1;
+    --primary: #1D4ED8;
+    --primary-soft: #EFF6FF;
+    --primary-border: #BFDBFE;
+    --teal: #0F766E;
+    --teal-soft: #F0FDFA;
+    --teal-border: #99F6E4;
+    --amber: #B45309;
+    --amber-soft: #FFFBEB;
+    --amber-border: #FDE68A;
+    --rose: #BE123C;
+    --rose-soft: #FFF1F2;
+    --rose-border: #FECDD3;
+    --violet: #6D28D9;
+    --violet-soft: #F5F3FF;
+    --violet-border: #DDD6FE;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+    --shadow-md: 0 4px 18px rgba(15, 23, 42, 0.06);
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", Helvetica, Arial, sans-serif;
+    --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+    font-size: 15px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Header */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--ink);
+    text-decoration: none;
+    letter-spacing: -0.01em;
+  }
+  .brand-tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    border: 1px solid var(--primary-border);
+  }
+  .nav-links { display: flex; align-items: center; gap: 22px; }
+  .nav-links a {
+    color: var(--ink-2);
+    text-decoration: none;
+    font-size: 13.5px;
+    font-weight: 500;
+    transition: color 0.15s;
+  }
+  .nav-links a:hover { color: var(--primary); }
+  .lang-btn {
+    cursor: pointer;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 999px;
+    transition: all 0.15s;
+  }
+  .lang-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+
+  /* Layout */
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+  section { padding: 54px 0; border-bottom: 1px solid var(--border); }
+  section:last-of-type { border-bottom: none; }
+  .sec-kicker {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--primary);
+    margin-bottom: 6px;
+  }
+  .sec-title {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin-bottom: 10px;
+  }
+  .sec-desc {
+    font-size: 15px;
+    color: var(--ink-2);
+    max-width: 800px;
+    margin-bottom: 26px;
+  }
+
+  /* Hero */
+  .hero {
+    padding: 58px 0 46px;
+    background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+    border-bottom: 1px solid var(--border);
+  }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--teal);
+    background: var(--teal-soft);
+    border: 1px solid var(--teal-border);
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+  }
+  .hero h1 {
+    font-size: 40px;
+    line-height: 1.18;
+    letter-spacing: -0.03em;
+    margin-bottom: 14px;
+  }
+  .hero-sub {
+    font-size: 16.5px;
+    color: var(--ink-2);
+    max-width: 820px;
+    margin-bottom: 22px;
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 26px;
+  }
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 9px 16px;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    transition: all 0.15s;
+  }
+  .cta:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+  .cta-primary { background: var(--primary); color: #FFF; border-color: var(--primary); }
+  .cta-primary:hover { background: #1E40AF; color: #FFF; border-color: #1E40AF; }
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 10px; }
+  .meta-chip {
+    font-size: 12.5px;
+    color: var(--ink-2);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 5px 12px;
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-sm);
+  }
+  .meta-chip strong { color: var(--ink); font-family: var(--mono); font-size: 12px; }
+
+  /* Tags & Buttons */
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-family: var(--mono);
+    white-space: nowrap;
+  }
+  .t-blue { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-border); }
+  .t-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid var(--teal-border); }
+  .t-amber { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
+  .t-rose { background: var(--rose-soft); color: var(--rose); border: 1px solid var(--rose-border); }
+  .t-violet { background: var(--violet-soft); color: var(--violet); border: 1px solid var(--violet-border); }
+  .t-gray { background: var(--subtle); color: var(--ink-2); border: 1px solid var(--border); }
+
+  .btn {
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    transition: all 0.15s;
+  }
+  .btn:hover { background: var(--subtle); }
+  .btn-primary { background: var(--primary); color: #FFF; border-color: var(--primary); }
+  .btn-primary:hover { background: #1E40AF; }
+  .btn-primary:disabled { background: #94A3B8; border-color: #94A3B8; cursor: not-allowed; }
+  .btn-danger { color: var(--rose); border-color: var(--rose-border); background: var(--rose-soft); }
+  .btn-teal { color: var(--teal); border-color: var(--teal-border); background: var(--teal-soft); }
+  .btn-link { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-border); }
+  .btn-link:hover { background: var(--primary); color: #FFF; }
+
+  /* Sandbox Shell */
+  .sandbox-shell {
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+  }
+  .sandbox-chrome {
+    background: var(--subtle);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .chrome-left { display: flex; align-items: center; gap: 10px; }
+  .dots { display: flex; gap: 6px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot.r { background: #FCA5A5; } .dot.y { background: #FCD34D; } .dot.g { background: #86EFAC; }
+  .ws-path {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-2);
+    background: var(--surface);
+    padding: 3px 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+  }
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    background: #FAFBFC;
+    padding: 0 14px;
+    gap: 6px;
+    overflow-x: auto;
+  }
+  .tab {
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    padding: 13px 16px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink-2);
+    border-bottom: 2px solid transparent;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+  }
+  .tab.active { color: var(--primary); border-bottom-color: var(--primary); background: var(--surface); }
+  .cnt {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--subtle);
+    color: var(--ink-2);
+  }
+  .cnt.warn { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
+  .cnt.ok { background: var(--teal-soft); color: var(--teal); border: 1px solid var(--teal-border); }
+  .sandbox-body { padding: 20px; min-height: 480px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* Filters & Table */
+  .filters { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .fgroup { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .flabel { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .pill {
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-2);
+  }
+  .pill.active { background: var(--primary); color: #FFF; border-color: var(--primary); }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th {
+    text-align: left;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    background: var(--subtle);
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  td { padding: 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tr:hover td { background: #F8FAFC; }
+
+  /* View 2 */
+  .split { display: grid; grid-template-columns: 1fr 1.15fr; gap: 18px; }
+  .box { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px; background: #FAFBFC; }
+  .box h4 { font-size: 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .crop-frame { background: #FFF; border: 1px dashed var(--border-strong); border-radius: var(--radius-sm); padding: 10px; margin-bottom: 10px; }
+  .excerpt {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-2);
+    background: #FFF;
+    border-left: 3px solid var(--primary);
+    padding: 9px 11px;
+    border-radius: 0 6px 6px 0;
+  }
+  .smiles-input {
+    width: 100%;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    padding: 9px 11px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: #FFF;
+    margin-bottom: 10px;
+  }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .preview-box { background: #FFF; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 13px; min-height: 165px; }
+  .kv-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+  .kv { background: var(--subtle); padding: 6px 8px; border-radius: 5px; font-size: 11.5px; }
+  .kv span { display: block; color: var(--muted); font-size: 10.5px; }
+  .kv strong { font-family: var(--mono); color: var(--ink); word-break: break-all; }
+
+  /* View 3 */
+  .diag-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #FAFBFC;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 12px 16px;
+    margin-bottom: 14px;
+  }
+  .edge-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .edge-pill {
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: #FFF;
+    color: var(--ink-2);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .edge-pill.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+  .ev-card { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 18px; background: #FFF; }
+  .ev-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+  .mol-pair { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .mol-chip { background: var(--subtle); border: 1px solid var(--border); border-radius: 6px; padding: 7px 11px; }
+  .mol-chip.target { background: var(--teal-soft); border-color: var(--teal-border); }
+  .arg-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 12px 0; }
+  .arg-card { border: 1px solid var(--border); border-radius: 6px; padding: 12px; background: #FAFBFC; }
+  .recipe-btn {
+    cursor: pointer;
+    width: 100%;
+    text-align: left;
+    background: var(--subtle);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 9px 12px;
+    font-weight: 600;
+    font-size: 12.5px;
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+  }
+  .recipe-body { display: none; border: 1px solid var(--border); border-top: none; padding: 12px; border-radius: 0 0 6px 6px; }
+  .recipe-body.open { display: block; }
+
+  /* Principles Grid */
+  .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 22px;
+    box-shadow: var(--shadow-sm);
+  }
+  .card-num { font-family: var(--mono); font-size: 11.5px; font-weight: 700; color: var(--primary); margin-bottom: 6px; }
+  .card h3 { font-size: 16px; margin-bottom: 8px; }
+  .card p { font-size: 13.8px; color: var(--ink-2); }
+
+  /* Architecture & Code Blocks */
+  .arch-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 22px;
+    box-shadow: var(--shadow-sm);
+    overflow-x: auto;
+    margin-bottom: 24px;
+  }
+  .two-col { display: grid; grid-template-columns: 1fr 1.15fr; gap: 20px; }
+  .code-wrap {
+    position: relative;
+    background: #0F172A;
+    color: #E2E8F0;
+    border-radius: var(--radius-md);
+    padding: 16px 18px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    overflow-x: auto;
+    line-height: 1.55;
+  }
+  .copy-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    cursor: pointer;
+    font-family: var(--sans);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 5px;
+    border: 1px solid #334155;
+    background: #1E293B;
+    color: #E2E8F0;
+  }
+  .copy-btn:hover { background: #334155; }
+
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    right: 22px;
+    background: var(--ink);
+    color: #FFF;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    z-index: 200;
+  }
+  .toast.show { opacity: 1; }
+
+  footer {
+    padding: 30px 0 44px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  @media (max-width: 920px) {
+    .split, .two-col, .grid-4, .arg-grid { grid-template-columns: 1fr; }
+    .nav-links { display: none; }
+    .hero h1 { font-size: 30px; }
+  }
+  @media (max-width: 600px) {
+    .kv-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a href="#top" class="brand">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <polygon points="12,2 21,7 21,17 12,22 3,17 3,7" stroke="#1D4ED8" stroke-width="2" fill="#EFF6FF"/>
+        <circle cx="12" cy="7" r="2.2" fill="#0F766E"/>
+        <circle cx="7.5" cy="15" r="2.2" fill="#1D4ED8"/>
+        <circle cx="16.5" cy="15" r="2.2" fill="#1D4ED8"/>
+        <line x1="12" y1="9.2" x2="8.8" y2="13.4" stroke="#475569" stroke-width="1.6"/>
+        <line x1="12" y1="9.2" x2="15.2" y2="13.4" stroke="#475569" stroke-width="1.6"/>
+      </svg>
+      <span>LitChemForge</span>
+      <span class="brand-tag">v0.1.0</span>
+    </a>
+    <nav class="nav-links">
+      <a href="#sandbox" data-i18n="nav_sandbox">Interactive Sandbox</a>
+      <a href="#principles" data-i18n="nav_principles">Principles</a>
+      <a href="#architecture" data-i18n="nav_arch">Architecture &amp; MCP</a>
+      <a href="#citation" data-i18n="nav_cite">Citation</a>
+    </nav>
+    <button class="lang-btn" onclick="toggleLang()">EN / 中文</button>
+  </div>
+</header>
+
+<main id="top">
+  <!-- 1. HERO -->
+  <div class="hero">
+    <div class="container">
+      <div class="hero-badge" data-i18n="hero_badge">Open-Source MCP Server &amp; CLI · Apache-2.0 · Local-First</div>
+      <h1>LitChemForge</h1>
+      <p class="hero-sub" data-i18n="hero_sub">
+        A deterministic chemical curation engine and pairwise literature evidence graph for perovskite and energy materials research. External LLM agents perform semantic reading and extraction through unified <strong>MCP / CLI</strong> tools, while the local kernel enforces RDKit chemical validity, counterion preservation, controlled vocabularies, and Git-friendly persistence.
+      </p>
+      <div class="hero-actions">
+        <a class="cta cta-primary" href="https://github.com/hilbert612/LitChemForge" target="_blank" rel="noopener" data-i18n="cta_github">GitHub Repository</a>
+        <a class="cta" href="#sandbox" data-i18n="cta_sandbox">Interactive Sandbox &darr;</a>
+        <a class="cta" href="#architecture" data-i18n="cta_mcp">MCP Setup &darr;</a>
+        <a class="cta" href="#citation" data-i18n="cta_cite">Cite (BibTeX)</a>
+      </div>
+      <div class="hero-meta">
+        <div class="meta-chip"><span data-i18n="m_mcp">MCP Surface: </span><strong>14 Tools · 3 Resources · 1 Prompt</strong></div>
+        <div class="meta-chip"><span data-i18n="m_skills">Built-in Skills: </span><strong>perovskite-sam · perovskite-passivator</strong></div>
+        <div class="meta-chip"><span data-i18n="m_gate">Chem Gate: </span><strong>RDKit · No Blind Salt Stripping</strong></div>
+        <div class="meta-chip"><span data-i18n="m_author">Author: </span><strong>Ning WANG</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. INTERACTIVE SANDBOX -->
+  <section id="sandbox">
+    <div class="container">
+      <div class="sec-kicker" data-i18n="s1_k">01 · Interactive Sandbox</div>
+      <h2 class="sec-title" data-i18n="s1_t">Explore the 3-View Companion Canvas in Your Browser</h2>
+      <p class="sec-desc" data-i18n="s1_d">
+        This offline sandbox mirrors the local FastAPI Companion Canvas (<code>uv run litchem demo</code>). Filter triaged SAM and Passivation papers, test the RDKit SMILES &amp; counterion preservation gate, and inspect layered partial-order evidence graphs.
+      </p>
+
+      <div class="sandbox-shell">
+        <div class="sandbox-chrome">
+          <div class="chrome-left">
+            <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+            <span class="ws-path">litchem-workspace · db/*.jsonl (Git-tracked)</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="tag t-teal" data-i18n="sb_mode">Synthetic Demo Entries · Mirrors v0.1.0</span>
+            <button class="btn" onclick="resetSandbox()" data-i18n="btn_reset">Reset Sandbox</button>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab active" data-tab="triage" onclick="switchTab('triage')">
+            <span data-i18n="tab_1">1. Triage Board</span>
+            <span class="cnt" id="cnt-papers">4</span>
+          </button>
+          <button class="tab" data-tab="pending" onclick="switchTab('pending')">
+            <span data-i18n="tab_2">2. PENDING_SMILES &amp; Chem Gate</span>
+            <span class="cnt warn" id="cnt-pending">1</span>
+          </button>
+          <button class="tab" data-tab="evidence" onclick="switchTab('evidence')">
+            <span data-i18n="tab_3">3. Pairwise Evidence &amp; Graph Diagnostics</span>
+            <span class="cnt ok" id="cnt-edges">4</span>
+          </button>
+        </div>
+
+        <div class="sandbox-body">
+          <!-- VIEW 1 -->
+          <div class="panel active" id="panel-triage">
+            <div class="filters">
+              <div class="fgroup">
+                <span class="flabel" data-i18n="flt_arch">Device Arch:</span>
+                <button class="pill active" onclick="setFilter('arch','ALL',this)">All</button>
+                <button class="pill" onclick="setFilter('arch','p-i-n',this)">p-i-n</button>
+                <button class="pill" onclick="setFilter('arch','n-i-p',this)">n-i-p</button>
+              </div>
+              <div class="fgroup">
+                <span class="flabel" data-i18n="flt_cat">Primary Category:</span>
+                <button class="pill active" onclick="setFilter('cat','ALL',this)">All</button>
+                <button class="pill" onclick="setFilter('cat','SAM',this)">SAM</button>
+                <button class="pill" onclick="setFilter('cat','Passivation',this)">Passivation</button>
+              </div>
+            </div>
+            <div style="overflow-x:auto;">
+              <table>
+                <thead>
+                  <tr>
+                    <th data-i18n="th_paper">Paper DOI / Title</th>
+                    <th data-i18n="th_assets">Assets</th>
+                    <th data-i18n="th_arch">Arch</th>
+                    <th data-i18n="th_route">Category &rarr; Routed Skill</th>
+                    <th data-i18n="th_status">Status</th>
+                    <th data-i18n="th_action">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="triageBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- VIEW 2 -->
+          <div class="panel" id="panel-pending">
+            <div class="split">
+              <div class="box">
+                <h4>
+                  <span>MOL-00004 · <code style="color:var(--primary)">F-BzPACz</code></span>
+                  <span class="tag t-amber" id="molStatusTag">PENDING_SMILES</span>
+                </h4>
+                <p style="font-size:12px;color:var(--muted);margin-bottom:8px;" data-i18n="crop_src">
+                  Source: 10.5555/litchem-demo-sam-01 · Auto-cropped from Fig. 1a
+                </p>
+                <div class="crop-frame">
+                  <svg width="100%" height="165" viewBox="0 0 420 165" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="4" y="4" width="412" height="157" rx="6" fill="#FAFBFC" stroke="#E2E8F0"/>
+                    <text x="14" y="21" font-size="10" font-family="monospace" fill="#64748B">raw_vault/9f82a1/crops/MOL-00004.png</text>
+                    <g stroke="#1E293B" stroke-width="2" fill="none" stroke-linejoin="round">
+                      <polygon points="48,74 72,60 96,74 96,102 72,116 48,102"/>
+                      <line x1="55" y1="78" x2="55" y2="98"/>
+                      <polygon points="96,74 120,60 144,74 144,102 120,116 96,102"/>
+                      <polyline points="144,74 172,68 186,88 172,108 144,102"/>
+                      <polygon points="172,68 198,54 222,68 222,96 198,110 172,108"/>
+                      <line x1="48" y1="74" x2="28" y2="64" stroke="#0F766E" stroke-width="2.2"/>
+                      <polyline points="186,88 206,120 236,112 264,126 294,116" stroke="#1D4ED8" stroke-width="2.2"/>
+                      <line x1="294" y1="116" x2="324" y2="116" stroke="#BE123C" stroke-width="2.2"/>
+                      <line x1="334" y1="106" x2="334" y2="82" stroke="#BE123C" stroke-width="2"/>
+                      <line x1="338" y1="106" x2="338" y2="82" stroke="#BE123C" stroke-width="2"/>
+                      <line x1="346" y1="116" x2="372" y2="116" stroke="#BE123C" stroke-width="2"/>
+                      <line x1="336" y1="126" x2="336" y2="144" stroke="#BE123C" stroke-width="2"/>
+                    </g>
+                    <text x="15" y="66" font-size="13" font-weight="700" fill="#0F766E">F</text>
+                    <text x="181" y="92" font-size="12" font-weight="700" fill="#1D4ED8">N</text>
+                    <text x="331" y="121" font-size="13" font-weight="700" fill="#BE123C">P</text>
+                    <text x="330" y="77" font-size="12" font-weight="700" fill="#BE123C">O</text>
+                    <text x="375" y="120" font-size="12" font-weight="700" fill="#BE123C">OH</text>
+                    <text x="326" y="155" font-size="12" font-weight="700" fill="#BE123C">OH</text>
+                  </svg>
+                </div>
+                <div class="excerpt">
+                  <strong>SI Synthesis Excerpt (p. S4):</strong><br>
+                  "(4-(9-fluoro-7H-benzo[c]carbazol-7-yl)butyl)phosphonic acid (F-BzPACz) was obtained as a pale-yellow solid (yield 78%)."
+                </div>
+              </div>
+
+              <div class="box">
+                <h4>
+                  <span data-i18n="gate_title">RDKit Deterministic Gate &amp; Counterion Check</span>
+                  <span class="tag t-blue">perovskite-sam@1.0.0</span>
+                </h4>
+                <input id="smilesInput" class="smiles-input" placeholder="Paste candidate SMILES..." oninput="runSimPreview()">
+                <div class="btn-row">
+                  <button class="btn" onclick="fillValid()" data-i18n="btn_valid">Paste Valid SMILES</button>
+                  <button class="btn btn-danger" onclick="fillInvalid()" data-i18n="btn_invalid">Test Invalid SMILES</button>
+                  <button class="btn btn-teal" onclick="showCounterionDemo()" data-i18n="btn_salt">Compare PEAI vs. PEABr</button>
+                </div>
+                <div class="preview-box" id="previewBox"></div>
+                <div style="margin-top:12px;display:flex;justify-content:flex-end;">
+                  <button class="btn btn-primary" id="commitBtn" disabled onclick="commitPending()" data-i18n="btn_commit">Verify &amp; Commit (VERIFIED)</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- VIEW 3 -->
+          <div class="panel" id="panel-evidence">
+            <div class="diag-bar">
+              <div>
+                <strong style="font-size:13.5px;" data-i18n="diag_title">Partial-Order DAG &amp; <code>analyze_graph</code> Summary</strong>
+                <div style="font-size:12px;color:var(--muted);" data-i18n="diag_sub">Layered topological layout · Click any edge pill below to inspect mechanistic arguments &amp; recipe diff</div>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <span class="tag t-blue">Nodes: 6</span>
+                <span class="tag t-teal">Edges: 4</span>
+                <span class="tag t-amber">Direct Conflicts: 1</span>
+                <span class="tag t-teal">Transitive Cycles: 0</span>
+              </div>
+            </div>
+
+            <div style="background:#FFF;border:1px solid var(--border);border-radius:var(--radius-md);padding:14px;margin-bottom:14px;overflow-x:auto;">
+              <svg width="860" height="142" viewBox="0 0 860 142" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <marker id="arr-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#0F766E"/></marker>
+                  <marker id="arr-cf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#B45309"/></marker>
+                </defs>
+                <!-- SAM subgraph -->
+                <text x="16" y="16" font-size="10.5" font-family="monospace" font-weight="700" fill="#64748B">perovskite-sam@1.0.0</text>
+                <rect x="16" y="34" width="116" height="32" rx="7" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.5"/>
+                <text x="74" y="54" text-anchor="middle" font-size="12" font-family="monospace" font-weight="700" fill="#0F172A">2PACz</text>
+                <path d="M 132 50 C 165 50, 175 50, 212 50" fill="none" stroke="#0F766E" stroke-width="2" marker-end="url(#arr-ok)"/>
+
+                <rect x="216" y="34" width="124" height="32" rx="7" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.6"/>
+                <text x="278" y="54" text-anchor="middle" font-size="12" font-family="monospace" font-weight="700" fill="#1D4ED8">Me-4PACz</text>
+                <path d="M 340 44 C 380 44, 385 28, 424 28" fill="none" stroke="#0F766E" stroke-width="2" marker-end="url(#arr-ok)"/>
+                <path d="M 340 56 C 380 56, 385 74, 424 74" fill="none" stroke="#B45309" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arr-cf)"/>
+
+                <rect x="428" y="12" width="126" height="32" rx="7" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.6"/>
+                <text x="491" y="32" text-anchor="middle" font-size="12" font-family="monospace" font-weight="700" fill="#0F766E">F-BzPACz</text>
+
+                <rect x="428" y="58" width="126" height="32" rx="7" fill="#FFFBEB" stroke="#B45309" stroke-width="1.5"/>
+                <text x="491" y="78" text-anchor="middle" font-size="12" font-family="monospace" font-weight="700" fill="#92400E">4PADCB</text>
+                <text x="383" y="88" text-anchor="middle" font-size="9.5" font-family="monospace" font-weight="700" fill="#B45309">CONFLICT</text>
+
+                <!-- Passivator subgraph -->
+                <line x1="584" y1="12" x2="584" y2="128" stroke="#E2E8F0" stroke-dasharray="3 3"/>
+                <text x="602" y="16" font-size="10.5" font-family="monospace" font-weight="700" fill="#6D28D9">perovskite-passivator@1.0.0</text>
+                <rect x="602" y="42" width="96" height="32" rx="7" fill="#F5F3FF" stroke="#6D28D9" stroke-width="1.5"/>
+                <text x="650" y="62" text-anchor="middle" font-size="12" font-family="monospace" font-weight="700" fill="#5B21B6">PEAI</text>
+                <path d="M 698 58 L 746 58" fill="none" stroke="#0F766E" stroke-width="2" marker-end="url(#arr-ok)"/>
+                <rect x="750" y="42" width="96" height="32" rx="7" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.6"/>
+                <text x="798" y="62" text-anchor="middle" font-size="12" font-family="monospace" font-weight="700" fill="#0F766E">PEABr</text>
+                <text x="723" y="96" text-anchor="middle" font-size="10" font-family="monospace" fill="#64748B">Counterion: I⁻ vs Br⁻ preserved</text>
+              </svg>
+              <div class="edge-pills" id="edgePills"></div>
+            </div>
+
+            <div class="ev-card" id="evidenceCard"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. SCIENTIFIC DESIGN PRINCIPLES -->
+  <section id="principles">
+    <div class="container">
+      <div class="sec-kicker" data-i18n="s2_k">02 · Scientific Design Principles</div>
+      <h2 class="sec-title" data-i18n="s2_t">Built for Reproducible Materials Literature Curation</h2>
+      <p class="sec-desc" data-i18n="s2_d">
+        Every architectural constraint in LitChemForge addresses a recurring failure mode in LLM-assisted chemistry datasets.
+      </p>
+
+      <div class="grid-4">
+        <div class="card">
+          <div class="card-num">01 / WITHIN-PAPER PARTIAL ORDER</div>
+          <h3 data-i18n="pr1_t">Relative Comparisons Over Noisy Absolute Metrics</h3>
+          <p data-i18n="pr1_d">Absolute device efficiency metrics (PCE, Voc, Jsc, FF) vary substantially across laboratories due to substrate roughness, atmosphere, and testing protocols. <code>ComparisonEdge</code> forbids efficiency columns (<code>extra="forbid"</code>) and stores high-trust within-paper <code>Target &ge; Control</code> relations backed by controlled mechanism arguments and figure anchors.</p>
+        </div>
+        <div class="card">
+          <div class="card-num">02 / ANTI-HALLUCINATION GATE</div>
+          <h3 data-i18n="pr2_t">Dual-Track RDKit Gate &amp; Cascading Provenance</h3>
+          <p data-i18n="pr2_d">Verified molecules must pass strict RDKit valence parsing and <code>InChIKey</code> deduplication. Unconfirmed novel compounds are queued as <code>PENDING_SMILES</code> with cropped PDF figures or SI excerpts; resolving a duplicate cascades foreign-key rewrites across <code>comparisons.jsonl</code> with <code>merged_from</code> lineage.</p>
+        </div>
+        <div class="card">
+          <div class="card-num">03 / COUNTERION PRESERVATION</div>
+          <h3 data-i18n="pr3_t">No Blind Salt Stripping for Energy Materials</h3>
+          <p data-i18n="pr3_d">Unlike pharmaceutical pipelines that apply <code>LargestFragmentChooser</code>, LitChemForge preserves full multi-component species by default. In perovskite passivators and ionic additives (e.g., <code>PEAI</code> vs. <code>PEABr</code>), counterions directly govern 2D capping phases and defect energetics.</p>
+        </div>
+        <div class="card">
+          <div class="card-num">04 / PLUGGABLE DOMAIN SKILLS</div>
+          <h3 data-i18n="pr4_t">Zero Core Changes for New Material Classes</h3>
+          <p data-i18n="pr4_d">Secondary structure schemas, SMARTS auto-tagging rules, and controlled mechanism vocabularies live in standalone <code>skills/&lt;name&gt;/</code> packages with SHA256 drift tracking. Ships with <code>perovskite-sam@1.0.0</code> and <code>perovskite-passivator@1.0.0</code>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. ARCHITECTURE & MCP QUICKSTART -->
+  <section id="architecture">
+    <div class="container">
+      <div class="sec-kicker" data-i18n="s3_k">03 · System Architecture &amp; MCP Integration</div>
+      <h2 class="sec-title" data-i18n="s3_t">Decoupled Intelligence Layer &amp; Deterministic Local Kernel</h2>
+      <p class="sec-desc" data-i18n="s3_d">
+        Both the Typer CLI (<code>litchem</code>) and FastMCP Server (<code>litchem mcp</code>) share a single <code>WorkspaceService</code> kernel—ensuring identical schema, RDKit, and vocabulary enforcement across human and agent workflows.
+      </p>
+
+      <div class="arch-card">
+        <svg viewBox="0 0 1040 270" width="100%" style="min-width:820px;display:block;" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#1D4ED8"/></marker>
+            <marker id="a-slate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#64748B"/></marker>
+          </defs>
+          <rect x="8" y="10" width="1024" height="62" rx="10" fill="#EFF6FF" stroke="#BFDBFE" stroke-dasharray="5 4"/>
+          <text x="24" y="30" font-size="11" font-family="monospace" font-weight="700" fill="#1D4ED8">EXTERNAL AGENT LAYER (Claude Desktop · Claude Code · Cursor · Codex)</text>
+          <rect x="24" y="38" width="460" height="26" rx="5" fill="#FFFFFF" stroke="#93C5FD"/>
+          <text x="254" y="55" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1E3A8A">Semantic Reading · Triage · Mechanistic Extraction · Multimodal SMILES</text>
+          <rect x="510" y="38" width="504" height="26" rx="5" fill="#1D4ED8"/>
+          <text x="762" y="55" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">FastMCP Server (14 Tools · 3 Resources · 1 Prompt) + Unified Typer CLI</text>
+
+          <line x1="254" y1="72" x2="254" y2="98" stroke="#1D4ED8" stroke-width="1.6" marker-end="url(#a-blue)"/>
+          <line x1="762" y1="72" x2="762" y2="98" stroke="#1D4ED8" stroke-width="1.6" marker-end="url(#a-blue)"/>
+
+          <rect x="8" y="102" width="1024" height="158" rx="10" fill="#FAFBFC" stroke="#CBD5E1"/>
+          <text x="24" y="122" font-size="11" font-family="monospace" font-weight="700" fill="#475569">DETERMINISTIC LOCAL KERNEL (src/litchem/)</text>
+
+          <rect x="24" y="134" width="218" height="110" rx="8" fill="#FFF" stroke="#CBD5E1"/>
+          <text x="36" y="154" font-size="12" font-weight="700" fill="#0F172A">1. Read-Only PDF Vault</text>
+          <text x="36" y="174" font-size="11" fill="#475569">• main.pdf + si.pdf SHA256</text>
+          <text x="36" y="191" font-size="11" fill="#475569">• Captions &amp; image_bboxes</text>
+          <text x="36" y="208" font-size="11" fill="#475569">• Normalized crop_box PNG</text>
+          <text x="36" y="226" font-size="10.5" fill="#64748B">(.gitignore local vault)</text>
+
+          <line x1="242" y1="189" x2="266" y2="189" stroke="#64748B" stroke-width="1.6" marker-end="url(#a-slate)"/>
+
+          <rect x="270" y="134" width="234" height="110" rx="8" fill="#FFF" stroke="#99F6E4" stroke-width="1.5"/>
+          <text x="282" y="154" font-size="12" font-weight="700" fill="#0F766E">2. Chem &amp; Schema Gates</text>
+          <text x="282" y="174" font-size="11" fill="#475569">• RDKit Canonical + InChIKey</text>
+          <text x="282" y="191" font-size="11" fill="#475569">• Counterions preserved</text>
+          <text x="282" y="208" font-size="11" fill="#475569">• FK cascade on merge</text>
+          <text x="282" y="226" font-size="10.5" fill="#0F766E">• Strict extra="forbid"</text>
+
+          <line x1="504" y1="189" x2="528" y2="189" stroke="#64748B" stroke-width="1.6" marker-end="url(#a-slate)"/>
+
+          <rect x="532" y="134" width="232" height="110" rx="8" fill="#FFF" stroke="#93C5FD" stroke-width="1.5"/>
+          <text x="544" y="154" font-size="12" font-weight="700" fill="#1D4ED8">3. Pluggable Skills</text>
+          <text x="544" y="174" font-size="11" fill="#475569">• perovskite-sam@1.0.0</text>
+          <text x="544" y="191" font-size="11" fill="#475569">• perovskite-passivator@1.0.0</text>
+          <text x="544" y="208" font-size="11" fill="#475569">• SMARTS + vocab_sha256</text>
+          <text x="544" y="226" font-size="10.5" fill="#1D4ED8">• Stale version detection</text>
+
+          <line x1="764" y1="189" x2="788" y2="189" stroke="#64748B" stroke-width="1.6" marker-end="url(#a-slate)"/>
+
+          <rect x="792" y="134" width="222" height="110" rx="8" fill="#FFF" stroke="#DDD6FE" stroke-width="1.5"/>
+          <text x="804" y="154" font-size="12" font-weight="700" fill="#6D28D9">4. Graph, Canvas &amp; Export</text>
+          <text x="804" y="174" font-size="11" fill="#475569">• Git JSONL + auto SQLite</text>
+          <text x="804" y="191" font-size="11" fill="#475569">• NetworkX cycle analysis</text>
+          <text x="804" y="208" font-size="11" fill="#475569">• FastAPI SSE 3-view UI</text>
+          <text x="804" y="226" font-size="10.5" fill="#6D28D9">• Parquet / CSV / MD export</text>
+        </svg>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <h3 style="font-size:15.5px;margin-bottom:10px;" data-i18n="qs_cli">1. Install &amp; Launch the Local Demo (10s)</h3>
+          <div class="code-wrap">
+            <button class="copy-btn" onclick="copyCode('codeCli')" data-i18n="btn_copy">Copy</button>
+            <pre id="codeCli">git clone https://github.com/hilbert612/LitChemForge.git
+cd LitChemForge
+uv sync --extra dev
+
+# Launch self-contained 3-view Companion Canvas
+uv run litchem demo</pre>
+          </div>
+        </div>
+        <div>
+          <h3 style="font-size:15.5px;margin-bottom:10px;" data-i18n="qs_mcp">2. Connect to Claude Desktop / Cursor / Claude Code</h3>
+          <div class="code-wrap">
+            <button class="copy-btn" onclick="copyCode('codeMcp')" data-i18n="btn_copy">Copy</button>
+            <pre id="codeMcp">{
+  "mcpServers": {
+    "litchemforge": {
+      "command": "uv",
+      "args": [
+        "--directory", "/path/to/LitChemForge",
+        "run", "litchem", "mcp",
+        "--workspace", "/path/to/my-workspace"
+      ]
+    }
+  }
+}</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. CITATION -->
+  <section id="citation">
+    <div class="container">
+      <div class="sec-kicker" data-i18n="s4_k">04 · Citation &amp; License</div>
+      <h2 class="sec-title" data-i18n="s4_t">Citing LitChemForge</h2>
+      <p class="sec-desc" data-i18n="s4_d">
+        LitChemForge is released under the <strong>Apache License 2.0</strong>. If you use it in academic research or dataset curation, please cite it using the BibTeX entry below (also available in <code>CITATION.cff</code>).
+      </p>
+      <div class="code-wrap">
+        <button class="copy-btn" onclick="copyCode('codeBib')" data-i18n="btn_copy">Copy</button>
+        <pre id="codeBib">@software{wang2026litchemforge,
+  author  = {Wang, Ning},
+  title   = {LitChemForge: Deterministic Chemical Curation Engine and Pairwise Literature Evidence Graph},
+  year    = {2026},
+  version = {0.1.0},
+  license = {Apache-2.0},
+  url     = {https://github.com/hilbert612/LitChemForge}
+}</pre>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    <strong>LitChemForge</strong> · Copyright &copy; 2026 <strong>Ning WANG</strong> · Apache License 2.0
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let currentLang = 'en';
+let filterArch = 'ALL';
+let filterCat = 'ALL';
+let isPendingResolved = false;
+let activeEdgeId = 'EDGE-00001';
+let recipeOpen = false;
+
+const I18N = {
+  en: {
+    nav_sandbox: 'Interactive Sandbox', nav_principles: 'Principles', nav_arch: 'Architecture & MCP', nav_cite: 'Citation',
+    hero_badge: 'Open-Source MCP Server & CLI · Apache-2.0 · Local-First',
+    hero_sub: 'A deterministic chemical curation engine and pairwise literature evidence graph for perovskite and energy materials research. External LLM agents perform semantic reading and extraction through unified <strong>MCP / CLI</strong> tools, while the local kernel enforces RDKit chemical validity, counterion preservation, controlled vocabularies, and Git-friendly persistence.',
+    cta_github: 'GitHub Repository', cta_sandbox: 'Interactive Sandbox ↓', cta_mcp: 'MCP Setup ↓', cta_cite: 'Cite (BibTeX)',
+    m_mcp: 'MCP Surface: ', m_skills: 'Built-in Skills: ', m_gate: 'Chem Gate: ', m_author: 'Author: ',
+    s1_k: '01 · Interactive Sandbox', s1_t: 'Explore the 3-View Companion Canvas in Your Browser',
+    s1_d: 'This offline sandbox mirrors the local FastAPI Companion Canvas (<code>uv run litchem demo</code>). Filter triaged SAM and Passivation papers, test the RDKit SMILES & counterion preservation gate, and inspect layered partial-order evidence graphs.',
+    sb_mode: 'Synthetic Demo Entries · Mirrors v0.1.0', btn_reset: 'Reset Sandbox',
+    tab_1: '1. Triage Board', tab_2: '2. PENDING_SMILES & Chem Gate', tab_3: '3. Pairwise Evidence & Graph Diagnostics',
+    flt_arch: 'Device Arch:', flt_cat: 'Primary Category:',
+    th_paper: 'Paper DOI / Title', th_assets: 'Assets', th_arch: 'Arch', th_route: 'Category → Routed Skill', th_status: 'Status', th_action: 'Action',
+    crop_src: 'Source: 10.5555/litchem-demo-sam-01 · Auto-cropped from Fig. 1a',
+    gate_title: 'RDKit Deterministic Gate & Counterion Check',
+    btn_valid: 'Paste Valid SMILES', btn_invalid: 'Test Invalid SMILES', btn_salt: 'Compare PEAI vs. PEABr',
+    btn_commit: 'Verify & Commit (VERIFIED)',
+    diag_title: 'Partial-Order DAG & <code>analyze_graph</code> Summary',
+    diag_sub: 'Layered topological layout · Click any edge pill below to inspect mechanistic arguments & recipe diff',
+    s2_k: '02 · Scientific Design Principles', s2_t: 'Built for Reproducible Materials Literature Curation',
+    s2_d: 'Every architectural constraint in LitChemForge addresses a recurring failure mode in LLM-assisted chemistry datasets.',
+    pr1_t: 'Relative Comparisons Over Noisy Absolute Metrics',
+    pr1_d: 'Absolute device efficiency metrics (PCE, Voc, Jsc, FF) vary substantially across laboratories due to substrate roughness, atmosphere, and testing protocols. <code>ComparisonEdge</code> forbids efficiency columns (<code>extra="forbid"</code>) and stores high-trust within-paper <code>Target ≥ Control</code> relations backed by controlled mechanism arguments and figure anchors.',
+    pr2_t: 'Dual-Track RDKit Gate & Cascading Provenance',
+    pr2_d: 'Verified molecules must pass strict RDKit valence parsing and <code>InChIKey</code> deduplication. Unconfirmed novel compounds are queued as <code>PENDING_SMILES</code> with cropped PDF figures or SI excerpts; resolving a duplicate cascades foreign-key rewrites across <code>comparisons.jsonl</code> with <code>merged_from</code> lineage.',
+    pr3_t: 'No Blind Salt Stripping for Energy Materials',
+    pr3_d: 'Unlike pharmaceutical pipelines that apply <code>LargestFragmentChooser</code>, LitChemForge preserves full multi-component species by default. In perovskite passivators and ionic additives (e.g., <code>PEAI</code> vs. <code>PEABr</code>), counterions directly govern 2D capping phases and defect energetics.',
+    pr4_t: 'Zero Core Changes for New Material Classes',
+    pr4_d: 'Secondary structure schemas, SMARTS auto-tagging rules, and controlled mechanism vocabularies live in standalone <code>skills/&lt;name&gt;/</code> packages with SHA256 drift tracking. Ships with <code>perovskite-sam@1.0.0</code> and <code>perovskite-passivator@1.0.0</code>.',
+    s3_k: '03 · System Architecture & MCP Integration', s3_t: 'Decoupled Intelligence Layer & Deterministic Local Kernel',
+    s3_d: 'Both the Typer CLI (<code>litchem</code>) and FastMCP Server (<code>litchem mcp</code>) share a single <code>WorkspaceService</code> kernel—ensuring identical schema, RDKit, and vocabulary enforcement across human and agent workflows.',
+    qs_cli: '1. Install & Launch the Local Demo (10s)', qs_mcp: '2. Connect to Claude Desktop / Cursor / Claude Code',
+    btn_copy: 'Copy',
+    s4_k: '04 · Citation & License', s4_t: 'Citing LitChemForge',
+    s4_d: 'LitChemForge is released under the <strong>Apache License 2.0</strong>. If you use it in academic research or dataset curation, please cite it using the BibTeX entry below (also available in <code>CITATION.cff</code>).'
+  },
+  zh: {
+    nav_sandbox: '交互沙盒', nav_principles: '科学原则', nav_arch: '架构与 MCP', nav_cite: '引用',
+    hero_badge: '开源 MCP Server 与 CLI · Apache-2.0 · 本地优先',
+    hero_sub: '面向钙钛矿与能源材料文献的<strong>确定性化学清洗引擎与文献内偏序证据图谱</strong>。外部大语言模型 Agent 通过统一 <strong>MCP / CLI</strong> 完成语义阅读与机理抽取，本地确定性内核严格执行 RDKit 结构校验、反离子保留、受控词表门禁与 Git 友好持久化。',
+    cta_github: 'GitHub 仓库', cta_sandbox: '交互沙盒 ↓', cta_mcp: 'MCP 接入配置 ↓', cta_cite: '引用 (BibTeX)',
+    m_mcp: 'MCP 接口：', m_skills: '内置 Skill：', m_gate: '化学门禁：', m_author: '作者：',
+    s1_k: '01 · Interactive Sandbox', s1_t: '在浏览器中体验 3 视图伴生画布',
+    s1_d: '以下离线沙盒完整对应本地 FastAPI 伴生画布（<code>uv run litchem demo</code>）。可筛选 SAM 与 Passivation 文献池，测试 RDKit 非法 SMILES 拦截与反离子保留，并查看分层偏序证据图谱。',
+    sb_mode: '合成示例数据 · 对齐 v0.1.0', btn_reset: '重置沙盒',
+    tab_1: '1. 文献分流看板', tab_2: '2. PENDING_SMILES 与化学门禁', tab_3: '3. 偏序证据链与图谱诊断',
+    flt_arch: '器件结构：', flt_cat: '主类别：',
+    th_paper: '文献 DOI / 标题', th_assets: '联合资产', th_arch: '结构', th_route: '主类 → 路由 Skill', th_status: '状态', th_action: '操作',
+    crop_src: '来源：10.5555/litchem-demo-sam-01 · 自动裁剪自 Fig. 1a',
+    gate_title: 'RDKit 确定性门禁与反离子保留校验',
+    btn_valid: '填入合法 SMILES', btn_invalid: '测试非法 SMILES 拦截', btn_salt: '对比 PEAI 与 PEABr',
+    btn_commit: '确认无误并入库 (VERIFIED)',
+    diag_title: '偏序 DAG 子图与 <code>analyze_graph</code> 诊断摘要',
+    diag_sub: '拓扑分层排布 · 点击下方任意比较边切换受控机理论据与工艺差异抽屉',
+    s2_k: '02 · Scientific Design Principles', s2_t: '面向可复现能源材料文献策展的四大原则',
+    s2_d: 'LitChemForge 的每一条确定性门禁均针对大模型辅助化学数据构建中的典型失效模式。',
+    pr1_t: '用文献内偏序关系替代跨实验室噪声指标',
+    pr1_d: '绝对器件性能指标（PCE、Voc、Jsc、FF）受不同实验室基底粗糙度、气氛和测试协议影响极大。<code>ComparisonEdge</code> 在 Schema 层禁止效率字段（<code>extra="forbid"</code>），仅记录高置信的文献内 <code>Target ≥ Control</code> 偏序关系与受控机理论据。',
+    pr2_t: '双轨防幻觉 RDKit 门禁与合并外键级联',
+    pr2_d: '所有已验证分子必须通过 RDKit 价键校验与 <code>InChIKey</code> 去重；未确认结构的新分子附带裁图或 SI 节选挂起为 <code>PENDING_SMILES</code>；回填命中已有分子时自动级联重写 <code>comparisons.jsonl</code> 外键并记录 <code>merged_from</code> 留痕。',
+    pr3_t: '能源材料领域特化：默认保留反离子不去盐',
+    pr3_d: '与药化工具惯用的 <code>LargestFragmentChooser</code> 去盐不同，LitChemForge 默认保留完整多组分化学实体。在钙钛矿钝化剂与离子添加剂（如 <code>PEAI</code> vs <code>PEABr</code>）中，反离子直接决定二维钝化相与缺陷能级。',
+    pr4_t: '零改核心代码的可插拔 Domain Skill',
+    pr4_d: '二级结构拆解 Schema、SMARTS 自动标注规则与受控机理词表全部独立于 <code>skills/&lt;name&gt;/</code> 并附带 SHA256 版本漂移追踪。默认内置 <code>perovskite-sam@1.0.0</code> 与 <code>perovskite-passivator@1.0.0</code>。',
+    s3_k: '03 · System Architecture & MCP Integration', s3_t: '智能层与确定性本地内核解耦',
+    s3_d: 'Typer CLI（<code>litchem</code>）与 FastMCP Server（<code>litchem mcp</code>）共享同一套 <code>WorkspaceService</code> 内核，确保人工操作与外部 Agent 均受同等门禁约束。',
+    qs_cli: '1. 安装并 10 秒体验本地 Demo', qs_mcp: '2. 接入 Claude Desktop / Cursor / Claude Code',
+    btn_copy: '复制',
+    s4_k: '04 · Citation & License', s4_t: '引用与开源协议',
+    s4_d: 'LitChemForge 采用 <strong>Apache License 2.0</strong> 开源。若在科研或数据集构建中使用本项目，请参考以下 BibTeX（亦提供 <code>CITATION.cff</code>）。'
+  }
+};
+
+const PAPERS = [
+  {
+    doi: '10.5555/litchem-demo-sam-01',
+    title_en: 'Asymmetric Fluorinated Benzocarbazole SAM for Buried Interface Dipole Control',
+    title_zh: '非对称氟代苯并咔唑 SAM 调控埋底界面偶极与抗团聚行为',
+    assets: ['main.pdf', 'si.pdf'], arch: 'p-i-n', primary: 'SAM', secondary: ['Passivation'],
+    skill: 'perovskite-sam@1.0.0', status: 'EXTRACTED', edgeId: 'EDGE-00001', hasPending: true
+  },
+  {
+    doi: '10.5555/litchem-demo-sam-02',
+    title_en: 'Methyl-Substituted Carbazole Phosphonic Acid SAM for Fast Hole Extraction',
+    title_zh: '甲基取代咔唑磷酸 SAM 改善反式钙钛矿空穴提取动力学',
+    assets: ['main.pdf', 'si.pdf'], arch: 'p-i-n', primary: 'SAM', secondary: [],
+    skill: 'perovskite-sam@1.0.0', status: 'VERIFIED', edgeId: 'EDGE-00002', hasPending: false
+  },
+  {
+    doi: '10.5555/litchem-demo-sam-03',
+    title_en: 'Buried Interface Coverage Comparison of 4PADCB vs. Me-4PACz on Rough ITO',
+    title_zh: '粗糙 ITO 宽带隙反式器件中 4PADCB 与 Me-4PACz 的界面覆盖对比',
+    assets: ['main.pdf', 'si.pdf'], arch: 'p-i-n', primary: 'SAM', secondary: [],
+    skill: 'perovskite-sam@1.0.0', status: 'VERIFIED', edgeId: 'EDGE-00003', hasPending: false
+  },
+  {
+    doi: '10.5555/litchem-demo-pass-01',
+    title_en: 'Halide Counterion Effects in Phenethylammonium Passivation (PEAI vs. PEABr)',
+    title_zh: '苯乙基铵盐界面钝化中的卤素反离子效应对比（PEAI vs. PEABr）',
+    assets: ['main.pdf'], arch: 'n-i-p', primary: 'Passivation', secondary: [],
+    skill: 'perovskite-passivator@1.0.0', status: 'VERIFIED', edgeId: 'EDGE-00004', hasPending: false
+  }
+];
+
+const EDGES = {
+  'EDGE-00001': {
+    doi: '10.5555/litchem-demo-sam-01', skill: 'perovskite-sam@1.0.0', scope: 'OVERALL',
+    delta_meta: { pair_class: 'CONGENERIC_MODIFICATION', tanimoto: 0.61, mcs: '76%', dmw: '+40.0', dclogp: '+0.94', dtpsa: '0.0' },
+    conflict_diffs: null,
+    control: 'Me-4PACz', target: 'F-BzPACz', conflict: false,
+    ctx_en: '1.55 eV p-i-n · spin-coating', ctx_zh: '1.55 eV 反式 p-i-n · 旋涂',
+    tags: ['Terminal: F_benzocarbazole', 'Linker: butyl_C4', 'Anchor: phosphonic_acid ✓'],
+    delta_en: 'Extended dimethyl-carbazole terminal into an asymmetric fluorinated benzocarbazole to increase interfacial dipole and suppress micelle aggregation.',
+    delta_zh: '将二甲基咔唑端基扩展为非对称氟代苯并咔唑，增大分子偶极矩并抑制乙醇溶液胶束团聚。',
+    args: [
+      { tag: 'ENERGY_LEVEL_ALIGNMENT', en: 'Fluorine substitution deepens ITO work function and lowers hole extraction barrier.', zh: '氟原子吸电子效应加深 ITO 功函数，缩小空穴提取势垒。', anchors: ['Fig. 2b (UPS)', 'Fig. 2d (DFT Dipole)'] },
+      { tag: 'ANTI_AGGREGATION_PACKING', en: 'Asymmetric benzocarbazole disrupts excessive π-π stacking for uniform rough-ITO coverage.', zh: '非对称端基破坏过度 π-π 堆叠，改善粗糙 ITO 上的单层均匀覆盖。', anchors: ['Fig. 1e (DLS)', 'Fig. 3a (KPFM)'] }
+    ],
+    recipe: { substrate: 'ITO (15 Ω/sq)', solvent: 'EtOH:DMF (4:1)', conc: '0.5 mg/mL', dep: '3000 rpm, 30 s', ann: '100 °C, 10 min', wash: 'Dynamic EtOH ×1', diff_en: 'Target uses EtOH:DMF (4:1) cosolvent due to lower solubility in pure ethanol; all other steps match Control.', diff_zh: 'Target 改用 EtOH:DMF (4:1) 混合溶剂以改善溶解度，其余工艺与 Control 保持一致。' }
+  },
+  'EDGE-00002': {
+    doi: '10.5555/litchem-demo-sam-02', skill: 'perovskite-sam@1.0.0', scope: 'OVERALL',
+    delta_meta: { pair_class: 'CONGENERIC_MODIFICATION', tanimoto: 0.54, mcs: '81%', dmw: '+56.1', dclogp: '+1.42', dtpsa: '0.0' },
+    conflict_diffs: null,
+    control: '2PACz', target: 'Me-4PACz', conflict: false,
+    ctx_en: '1.68 eV p-i-n · spin-coating', ctx_zh: '1.68 eV 宽带隙 p-i-n · 旋涂',
+    tags: ['Terminal: dimethyl_carbazole', 'Linker: butyl_C4', 'Anchor: phosphonic_acid ✓'],
+    delta_en: 'Introduced 3,6-dimethyl substituents on carbazole and extended ethyl linker to butyl.',
+    delta_zh: '在咔唑 3,6 位引入甲基并将乙基连接链延长至丁基。',
+    args: [
+      { tag: 'CHARGE_EXTRACTION_TRANSPORT', en: 'Dense monolayer packing accelerates interfacial hole extraction and suppresses non-radiative recombination.', zh: '致密单层排列加速界面空穴提取动力学，抑制非辐射复合。', anchors: ['Fig. 3c (TRPL)', 'Fig. 3d (PLQY)'] }
+    ],
+    recipe: { substrate: 'ITO', solvent: 'EtOH', conc: '0.3 mg/mL', dep: '3000 rpm, 30 s', ann: '100 °C, 10 min', wash: 'None', diff_en: 'Identical ethanol concentration, spin-coating, and annealing conditions for Control and Target.', diff_zh: 'Control 与 Target 采用完全一致的溶液浓度与旋涂退火条件。' }
+  },
+  'EDGE-00003': {
+    doi: '10.5555/litchem-demo-sam-03', skill: 'perovskite-sam@1.0.0', scope: 'OVERALL',
+    delta_meta: { pair_class: 'CONGENERIC_MODIFICATION', tanimoto: 0.58, mcs: '73%', dmw: '+72.1', dclogp: '+1.76', dtpsa: '0.0' },
+    conflict_diffs: ['bandgap_ev: 1.78 vs 1.55', 'substrate: Rough ITO vs Smooth ITO'],
+    control: 'Me-4PACz', target: '4PADCB', conflict: true,
+    ctx_en: '1.78 eV p-i-n · rough ITO', ctx_zh: '1.78 eV 宽带隙 p-i-n · 粗糙 ITO',
+    tags: ['Terminal: dibenzo_carbazole', 'Linker: butyl_C4', 'Anchor: phosphonic_acid ✓'],
+    delta_en: 'Replaced dimethyl-carbazole with 7H-dibenzocarbazole terminal to improve precursor wettability on rough ITO.',
+    delta_zh: '采用二苯并咔唑大共轭端基替代二甲基咔唑，改善粗糙 ITO 上的钙钛矿前驱体浸润性。',
+    args: [
+      { tag: 'WETTABILITY_FILM_QUALITY', en: 'Improved surface wettability eliminates buried interfacial voids on rough substrates.', zh: '更优的表面浸润性减少埋底界面空洞，提升大面积成膜均匀性。', anchors: ['Fig. 2a (Contact Angle)', 'Fig. 2e (Buried SEM)'] }
+    ],
+    recipe: { substrate: 'Rough ITO', solvent: 'EtOH', conc: '0.5 mg/mL', dep: '4000 rpm, 30 s', ann: '100 °C, 10 min', wash: 'None', diff_en: 'Direction conflicts with a 1.55 eV smooth-ITO study (Me-4PACz ≥ 4PADCB); both edges are preserved with CONFLICT_CONTEXT.', diff_zh: '与另一篇 1.55 eV 光滑 ITO 文献方向相反，底座保留双边并标记 CONFLICT_CONTEXT 供对照分析。' }
+  },
+  'EDGE-00004': {
+    doi: '10.5555/litchem-demo-pass-01', skill: 'perovskite-passivator@1.0.0', scope: 'FILM_MORPHOLOGY',
+    delta_meta: { pair_class: 'COUNTERION_SWAP', tanimoto: 0.78, mcs: '100%', dmw: '-47.0', dclogp: '+0.15', dtpsa: '0.0' },
+    conflict_diffs: null,
+    control: 'PEAI', target: 'PEABr', conflict: false,
+    ctx_en: '1.68 eV n-i-p · post-treatment', ctx_zh: '1.68 eV 正式 n-i-p · 表面后处理',
+    tags: ['Functional Group: primary_ammonium ✓', 'Counterion: bromide', 'Scaffold: phenethyl'],
+    delta_en: 'Substituted iodide counterion with bromide while preserving the phenethylammonium cation to tune 2D capping phase energetics.',
+    delta_zh: '保持苯乙基铵阳离子不变，将碘反离子替换为溴反离子以调控二维钝化相能级。',
+    args: [
+      { tag: 'LOW_DIMENSIONAL_2D_CAPPING', en: 'Bromide counterion promotes a wider-bandgap, more uniform 2D capping layer at grain boundaries.', zh: '溴反离子促进晶界处形成更均匀的宽带隙二维钝化覆盖层。', anchors: ['Fig. 2c (GIWAXS)', 'Fig. 3a (PL)'] }
+    ],
+    recipe: { substrate: 'FTO/SnO₂/Perovskite', solvent: 'IPA', conc: '2.0 mg/mL', dep: '4000 rpm, 30 s', ann: '100 °C, 5 min', wash: 'None', diff_en: 'Only the halide counterion (I⁻ vs. Br⁻) differs; preserved as distinct InChIKeys without salt stripping.', diff_zh: '仅卤素反离子（I⁻ vs. Br⁻）不同；底座不去盐，保留为两个独立 InChIKey 实体。' }
+  }
+};
+
+function applyI18n() {
+  const dict = I18N[currentLang];
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (dict[k]) el.innerHTML = dict[k];
+  });
+  renderTriage();
+  renderEdgePills();
+  renderEvidenceCard();
+  if (!document.getElementById('smilesInput').value.trim()) renderEmptyPreview();
+}
+
+function toggleLang() {
+  currentLang = currentLang === 'en' ? 'zh' : 'en';
+  applyI18n();
+  showToast(currentLang === 'en' ? 'Switched to English' : '已切换至中文');
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+}
+
+function setFilter(type, val, btn) {
+  if (type === 'arch') filterArch = val;
+  if (type === 'cat') filterCat = val;
+  btn.parentElement.querySelectorAll('.pill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTriage();
+}
+
+function renderTriage() {
+  const isZh = currentLang === 'zh';
+  const rows = PAPERS.filter(p => (filterArch === 'ALL' || p.arch === filterArch) && (filterCat === 'ALL' || p.primary === filterCat));
+  document.getElementById('triageBody').innerHTML = rows.map(p => {
+    const status = (p.hasPending && !isPendingResolved) ? 'EXTRACTED (1 PENDING)' : (p.hasPending ? 'VERIFIED' : p.status);
+    const stCls = status.includes('PENDING') ? 't-amber' : 't-teal';
+    const act = (p.hasPending && !isPendingResolved)
+      ? `<button class="btn btn-link" onclick="switchTab('pending')">${isZh ? '审校 SMILES →' : 'Review SMILES →'}</button>`
+      : `<button class="btn btn-link" onclick="openEdge('${p.edgeId}')">${isZh ? '查看证据链 →' : 'View Evidence →'}</button>`;
+    return `<tr>
+      <td><div style="font-weight:600;">${isZh ? p.title_zh : p.title_en}</div><div style="font-family:var(--mono);font-size:11.5px;color:var(--muted);">${p.doi}</div></td>
+      <td>${p.assets.map(a => `<span class="tag t-gray" style="margin-right:4px;">${a}</span>`).join('')}</td>
+      <td><span class="tag ${p.arch === 'p-i-n' ? 't-blue' : 't-violet'}">${p.arch}</span></td>
+      <td><span class="tag ${p.primary === 'SAM' ? 't-teal' : 't-violet'}">${p.primary}</span>
+          ${p.secondary.map(s => `<span class="tag t-gray" style="margin-left:4px;">+${s}</span>`).join('')}
+          <div style="font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:2px;">→ ${p.skill}</div></td>
+      <td><span class="tag ${stCls}">${status}</span></td>
+      <td>${act}</td>
+    </tr>`;
+  }).join('');
+}
+
+const VALID_SMILES = 'O=P(O)(O)CCCCn1c2ccc(F)cc2c2ccc3ccccc3c21';
+function renderEmptyPreview() {
+  const isZh = currentLang === 'zh';
+  document.getElementById('previewBox').innerHTML = `<div style="color:var(--muted);font-size:13px;text-align:center;padding-top:52px;">${
+    isZh ? '点击上方按钮测试 RDKit 校验、非法 SMILES 拦截，或对比 PEAI 与 PEABr 反离子保留。'
+         : 'Click a button above to test RDKit validation, invalid SMILES rejection, or PEAI vs. PEABr counterion preservation.'
+  }</div>`;
+}
+function fillValid() { document.getElementById('smilesInput').value = VALID_SMILES; runSimPreview(); }
+function fillInvalid() { document.getElementById('smilesInput').value = 'C1(C)(C)(C)(C)(C)INVALID_VALENCE'; runSimPreview(); }
+
+function showCounterionDemo() {
+  document.getElementById('smilesInput').value = '';
+  document.getElementById('commitBtn').disabled = true;
+  const isZh = currentLang === 'zh';
+  document.getElementById('previewBox').innerHTML = `
+    <div style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+      <span class="tag t-violet">perovskite-passivator@1.0.0 · Counterions Preserved</span>
+      <span class="tag t-teal">${isZh ? '独立 InChIKey（不去盐）' : 'Distinct InChIKeys (No Salt Stripping)'}</span>
+    </div>
+    <div class="kv-grid" style="grid-template-columns:1fr 1fr;">
+      <div class="kv">
+        <span>PEAI · [NH3+]CCc1ccccc1.[I-]</span>
+        <strong>C8H12IN · counterion: iodide</strong>
+        <div style="font-size:10.5px;color:var(--muted);margin-top:3px;">InChIKey: …-UHFFFAOYSA-N (I⁻)</div>
+      </div>
+      <div class="kv">
+        <span>PEABr · [NH3+]CCc1ccccc1.[Br-]</span>
+        <strong>C8H12BrN · counterion: bromide</strong>
+        <div style="font-size:10.5px;color:var(--muted);margin-top:3px;">InChIKey: …-UHFFFAOYSA-N (Br⁻)</div>
+      </div>
+    </div>`;
+}
+
+function runSimPreview() {
+  const val = document.getElementById('smilesInput').value.trim();
+  const btn = document.getElementById('commitBtn');
+  const isZh = currentLang === 'zh';
+  if (!val) { btn.disabled = true; renderEmptyPreview(); return; }
+  if (val.includes('INVALID') || (!val.includes('O=P(O)(O)') && !val.includes('P(=O)(O)O'))) {
+    btn.disabled = true;
+    document.getElementById('previewBox').innerHTML = `
+      <div style="background:var(--rose-soft);border:1px solid var(--rose-border);color:var(--rose);padding:12px;border-radius:6px;font-size:13px;">
+        <strong>✕ ${isZh ? 'RDKit 门禁拦截 (HTTP 422)' : 'RDKit Gate Rejected (HTTP 422)'}</strong>
+        <div style="font-family:var(--mono);font-size:11.5px;margin-top:6px;">ValueError: Invalid SMILES rejected by RDKit valence/syntax gate. Write blocked.</div>
+      </div>`;
+    return;
+  }
+  btn.disabled = false;
+  document.getElementById('previewBox').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+      <span class="tag t-teal">✓ RDKit Valid · C20H19FNO3P (371.34 Da)</span>
+      <span style="font-family:var(--mono);font-size:11px;color:var(--muted);">InChIKey: Canonicalized</span>
+    </div>
+    <div style="font-family:var(--mono);font-size:11.5px;background:var(--subtle);padding:6px 9px;border-radius:5px;word-break:break-all;">${VALID_SMILES}</div>
+    <div class="kv-grid">
+      <div class="kv"><span>Terminal (SMARTS)</span><strong>F_benzocarbazole</strong></div>
+      <div class="kv"><span>Linker (SMARTS)</span><strong>butyl_C4</strong></div>
+      <div class="kv"><span>Anchor (SMARTS)</span><strong style="color:var(--teal)">phosphonic_acid ✓</strong></div>
+    </div>`;
+}
+
+function commitPending() {
+  isPendingResolved = true;
+  document.getElementById('cnt-pending').textContent = '0';
+  document.getElementById('cnt-pending').className = 'cnt ok';
+  document.getElementById('molStatusTag').textContent = 'VERIFIED';
+  document.getElementById('molStatusTag').className = 'tag t-teal';
+  document.getElementById('commitBtn').disabled = true;
+  renderTriage();
+  renderEvidenceCard();
+  showToast(currentLang === 'en'
+    ? 'MOL-00004 (F-BzPACz) verified! Linked paper upgraded to VERIFIED.'
+    : 'MOL-00004 (F-BzPACz) 已通过门禁入库，关联文献自动升级为 VERIFIED！');
+}
+
+function openEdge(id) {
+  activeEdgeId = id;
+  recipeOpen = false;
+  renderEdgePills();
+  renderEvidenceCard();
+  switchTab('evidence');
+}
+
+function renderEdgePills() {
+  document.getElementById('edgePills').innerHTML = Object.keys(EDGES).map(id => {
+    const e = EDGES[id];
+    return `<button class="edge-pill ${activeEdgeId === id ? 'active' : ''}" onclick="openEdge('${id}')">
+      ${e.control} → ${e.target}
+      ${e.conflict ? '<span class="tag t-amber">CONFLICT</span>' : ''}
+    </button>`;
+  }).join('');
+}
+
+function renderEvidenceCard() {
+  const e = EDGES[activeEdgeId];
+  const isZh = currentLang === 'zh';
+  const tgtBadge = (e.target === 'F-BzPACz' && !isPendingResolved)
+    ? '<span class="tag t-amber" style="margin-left:6px;">PENDING_SMILES</span>'
+    : '<span class="tag t-teal" style="margin-left:6px;">VERIFIED</span>';
+  document.getElementById('evidenceCard').innerHTML = `
+    <div class="ev-top">
+      <div class="mol-pair">
+        <div class="mol-chip"><div style="font-size:10px;color:var(--muted);font-weight:700;">CONTROL</div><div style="font-family:var(--mono);font-weight:700;">${e.control}</div></div>
+        <span class="tag t-teal">Target ≥ Control</span>
+        <span class="tag t-violet">${e.scope}</span>
+        <div class="mol-chip target"><div style="font-size:10px;color:var(--muted);font-weight:700;">TARGET ${tgtBadge}</div><div style="font-family:var(--mono);font-weight:700;">${e.target}</div></div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-family:var(--mono);font-size:11.5px;color:var(--muted);">${e.doi} · ${e.skill}</div>
+        <div style="margin-top:4px;">
+          <span class="tag t-gray">${isZh ? e.ctx_zh : e.ctx_en}</span>
+          ${e.conflict ? '<span class="tag t-amber" style="margin-left:4px;">CONFLICT_CONTEXT</span>' : ''}
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center;">
+      <span style="font-size:12px;font-weight:700;color:var(--muted);">${isZh ? 'RDKit 确定性化学变换：' : 'RDKit Structural Delta:'}</span>
+      <span class="tag t-blue">${e.delta_meta.pair_class}</span>
+      <span class="tag t-gray">Tanimoto: ${e.delta_meta.tanimoto}</span>
+      <span class="tag t-gray">MCS: ${e.delta_meta.mcs}</span>
+      <span class="tag t-gray">ΔMW: ${e.delta_meta.dmw}</span>
+      <span class="tag t-gray">ΔcLogP: ${e.delta_meta.dclogp}</span>
+    </div>
+    ${e.conflict_diffs ? `<div style="background:var(--amber-soft);border:1px solid var(--amber-border);padding:9px 12px;border-radius:6px;margin-bottom:10px;font-size:12.5px;color:#78350F;">
+      <strong>${isZh ? '自动冲突归因 (Conflict Attribution)：' : 'Automatic Conflict Attribution:'}</strong>
+      ${e.conflict_diffs.map(d => `<span class="tag t-amber" style="margin-left:6px;">${d}</span>`).join('')}
+    </div>` : ''}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center;">
+      <span style="font-size:12px;font-weight:700;color:var(--muted);">${isZh ? 'Skill 二级拆解：' : 'Skill Secondary Breakdown:'}</span>
+      ${e.tags.map((t, i) => `<span class="tag ${i === 0 ? 't-blue' : (i === 1 ? 't-violet' : 't-teal')}">${t}</span>`).join('')}
+    </div>
+    <div style="background:#F8FAFC;border:1px solid var(--border);padding:10px 12px;border-radius:6px;font-size:13.5px;">
+      <strong>${isZh ? '分子设计改动 (Design Delta)：' : 'Design Delta: '}</strong>${isZh ? e.delta_zh : e.delta_en}
+    </div>
+    <div class="arg-grid">
+      ${e.args.map((a, i) => `
+        <div class="arg-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="tag t-blue">${a.tag}</span>
+            <span style="font-family:var(--mono);font-size:11px;color:var(--muted);">Arg #${i + 1}</span>
+          </div>
+          <p style="margin:8px 0 10px;font-size:13.5px;">${isZh ? a.zh : a.en}</p>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">${a.anchors.map(anc => `<span class="tag t-teal">${anc}</span>`).join('')}</div>
+        </div>`).join('')}
+    </div>
+    <button class="recipe-btn" onclick="recipeOpen=!recipeOpen;renderEvidenceCard();">
+      <span>${isZh ? 'Control vs. Target 工艺差异快照 (RecipeSnapshot)' : 'Control vs. Target Recipe Diff Snapshot'}</span>
+      <span>${recipeOpen ? '▲' : '▼'}</span>
+    </button>
+    <div class="recipe-body ${recipeOpen ? 'open' : ''}">
+      <div class="kv-grid">
+        <div class="kv"><span>Substrate</span><strong>${e.recipe.substrate}</strong></div>
+        <div class="kv"><span>Solvent</span><strong>${e.recipe.solvent}</strong></div>
+        <div class="kv"><span>Concentration</span><strong>${e.recipe.conc}</strong></div>
+        <div class="kv"><span>Deposition</span><strong>${e.recipe.dep}</strong></div>
+        <div class="kv"><span>Annealing</span><strong>${e.recipe.ann}</strong></div>
+        <div class="kv"><span>Washing</span><strong>${e.recipe.wash}</strong></div>
+      </div>
+      <div style="margin-top:10px;background:var(--amber-soft);border:1px solid var(--amber-border);padding:8px 10px;border-radius:6px;font-size:12.5px;color:#78350F;">
+        <strong>${isZh ? '差异说明：' : 'Control vs. Target Diff: '}</strong>${isZh ? e.recipe.diff_zh : e.recipe.diff_en}
+      </div>
+    </div>`;
+}
+
+function resetSandbox() {
+  isPendingResolved = false;
+  document.getElementById('cnt-pending').textContent = '1';
+  document.getElementById('cnt-pending').className = 'cnt warn';
+  document.getElementById('molStatusTag').textContent = 'PENDING_SMILES';
+  document.getElementById('molStatusTag').className = 'tag t-amber';
+  document.getElementById('smilesInput').value = '';
+  document.getElementById('commitBtn').disabled = true;
+  renderEmptyPreview();
+  renderTriage();
+  renderEvidenceCard();
+  showToast(currentLang === 'en' ? 'Sandbox reset' : '沙盒状态已重置');
+}
+
+function copyCode(id) {
+  const txt = document.getElementById(id).textContent;
+  navigator.clipboard.writeText(txt).then(() => {
+    showToast(currentLang === 'en' ? 'Copied to clipboard' : '已复制到剪贴板');
+  });
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+applyI18n();
+</script>
+</body>
+</html>

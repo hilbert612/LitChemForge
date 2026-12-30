@@ -1,0 +1,25 @@
+mechanisms:
+  - tag: ENERGY_LEVEL_ALIGNMENT
+    description: >-
+      Interfacial dipole modulation, TCO/ITO work-function deepening, and
+      valence-band hole-extraction barrier alignment (e.g., UPS, DFT dipole).
+  - tag: WETTABILITY_FILM_QUALITY
+    description: >-
+      Substrate wettability improvement, elimination of buried interfacial voids,
+      and enhanced perovskite crystallization/grain quality (e.g., Contact Angle, SEM, XRD).
+  - tag: ANTI_AGGREGATION_PACKING
+    description: >-
+      Suppression of solution micelle aggregation, optimized molecular tilt/packing,
+      and conformal monolayer coverage on rough substrates (e.g., DLS, KPFM, GIWAXS).
+  - tag: CHEMICAL_PASSIVATION
+    description: >-
+      Buried-interface defect passivation (e.g., undercoordinated Pb2+ coordination)
+      and strong chemical anchoring (e.g., XPS, FTIR).
+  - tag: CHARGE_EXTRACTION_TRANSPORT
+    description: >-
+      Accelerated interfacial hole-extraction kinetics and suppressed interfacial
+      non-radiative recombination (e.g., TRPL, PLQY, TPC/TPV).
+  - tag: THERMAL_PHOTO_ANCHORING_STABILITY
+    description: >-
+      Enhanced thermal/photo-stability of anchoring bonds, resisting SAM desorption
+      or interfacial ion migration (e.g., ToF-SIMS, TGA, aging XPS).

@@ -1,0 +1,37 @@
+required_for_verified:
+  - functional_group
+
+fields:
+  counterion:
+    - label: iodide
+      smarts: "[I-]"
+    - label: bromide
+      smarts: "[Br-]"
+    - label: chloride
+      smarts: "[Cl-]"
+    - label: tetrafluoroborate
+      smarts: "F[B-](F)(F)F"
+    - label: thiocyanate
+      smarts: "[S-]C#N"
+
+  functional_group:
+    - label: quaternary_ammonium
+      smarts: "[NX4+;H0]"
+    - label: primary_ammonium
+      smarts: "[NX4+;H3]"
+    - label: phosphine_oxide
+      smarts: "[PX4](=O)([#6])([#6])[#6]"
+    - label: carbonyl_lewis_base
+      smarts: "[CX3](=O)([#6,#7,#8])"
+    - label: primary_amine
+      smarts: "[NX3;H2][#6]"
+    - label: thiol_thioether
+      smarts: "[SX2]"
+
+  scaffold:
+    - label: fluoro_aryl
+      smarts: "Fc1ccccc1"
+    - label: phenethyl
+      smarts: "c1ccccc1CC[#7]"
+    - label: alkyl_chain
+      smarts: "[#6]CCC[#7]"

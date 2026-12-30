@@ -1,0 +1,45 @@
+required_for_verified:
+  - anchor_group
+
+fields:
+  anchor_group:
+    - label: phosphonic_acid
+      smarts: "[P](=O)(O)O"
+    - label: carboxylic_acid
+      smarts: "[CX3](=O)[OX2H1]"
+    - label: sulfonic_acid
+      smarts: "[SX4](=O)(=O)[OX2H1]"
+    - label: trimethoxysilane
+      smarts: "[Si](OC)(OC)OC"
+
+  linker:
+    - label: hexyl_C6
+      smarts: "[#7]CCCCCC[P,C,S](=O)"
+    - label: pentyl_C5
+      smarts: "[#7]CCCCC[P,C,S](=O)"
+    - label: butyl_C4
+      smarts: "[#7]CCCC[P,C,S](=O)"
+    - label: propyl_C3
+      smarts: "[#7]CCC[P,C,S](=O)"
+    - label: ethyl_C2
+      smarts: "[#7]CC[P,C,S](=O)"
+    - label: aryl_linker
+      smarts: "[#7]c1ccccc1[P,C,S](=O)"
+
+  terminal_group:
+    - label: F_benzocarbazole
+      smarts: "Fc1ccc2c(c1)c3ccc4ccccc4c3[n,nH]2"
+    - label: F_benzocarbazole
+      smarts: "Fc1ccc2c(c1)[n,nH]c3ccc4ccccc4c23"
+    - label: dibenzo_carbazole
+      smarts: "c1ccc2c(c1)ccc3c2[n,nH]c4c3ccc5ccccc45"
+    - label: benzocarbazole
+      smarts: "c1ccc2c(c1)ccc3c2[n,nH]c4ccccc34"
+    - label: dimethyl_carbazole
+      smarts: "Cc1ccc2c(c1)c3cc(C)ccc3[n,nH]2"
+    - label: carbazole
+      smarts: "c1ccc2c(c1)[n,nH]c3ccccc23"
+    - label: phenothiazine
+      smarts: "c1ccc2c(c1)[n,nH]c3ccccc3S2"
+    - label: triphenylamine
+      smarts: "c1ccccc1N(c2ccccc2)c3ccccc3"

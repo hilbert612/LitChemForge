@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LitChemForge — Companion Canvas</title>
+<style>
+  :root {
+    --bg: #F8FAFC;
+    --surface: #FFFFFF;
+    --subtle: #F1F5F9;
+    --ink: #0F172A;
+    --ink-2: #475569;
+    --muted: #64748B;
+    --border: #E2E8F0;
+    --border-strong: #CBD5E1;
+    --primary: #1D4ED8;
+    --primary-soft: #EFF6FF;
+    --primary-border: #BFDBFE;
+    --teal: #0F766E;
+    --teal-soft: #F0FDFA;
+    --teal-border: #99F6E4;
+    --amber: #B45309;
+    --amber-soft: #FFFBEB;
+    --amber-border: #FDE68A;
+    --rose: #BE123C;
+    --rose-soft: #FFF1F2;
+    --rose-border: #FECDD3;
+    --violet: #6D28D9;
+    --violet-soft: #F5F3FF;
+    --violet-border: #DDD6FE;
+    --radius: 10px;
+    --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--sans); background: var(--bg); color: var(--ink); font-size: 14px; line-height: 1.55; }
+  .topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; position: sticky; top: 0; z-index: 20; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
+  .ws-pill { font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); background: var(--subtle); padding: 3px 10px; border-radius: 6px; border: 1px solid var(--border); max-width: 420px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .live { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--teal); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #10B981; }
+  .container { max-width: 1180px; margin: 20px auto; padding: 0 20px 40px; }
+  .shell { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 12px; overflow: hidden; box-shadow: 0 4px 16px rgba(15,23,42,.05); }
+  .tabs { display: flex; border-bottom: 1px solid var(--border); background: #FAFBFC; padding: 0 14px; gap: 6px; overflow-x: auto; }
+  .tab { cursor: pointer; border: none; background: transparent; padding: 13px 16px; font-size: 13.5px; font-weight: 600; color: var(--ink-2); border-bottom: 2px solid transparent; display: inline-flex; align-items: center; gap: 8px; }
+  .tab.active { color: var(--primary); border-bottom-color: var(--primary); background: var(--surface); }
+  .cnt { font-family: var(--mono); font-size: 11px; padding: 1px 7px; border-radius: 999px; background: var(--subtle); color: var(--ink-2); }
+  .cnt.warn { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
+  .cnt.ok { background: var(--teal-soft); color: var(--teal); border: 1px solid var(--teal-border); }
+  .body { padding: 20px; min-height: 480px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .filters { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .fgroup { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .flabel { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .pill { cursor: pointer; font-size: 12px; font-weight: 600; padding: 4px 11px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--ink-2); }
+  .pill.active { background: var(--primary); color: #FFF; border-color: var(--primary); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); background: var(--subtle); padding: 9px 11px; border-bottom: 1px solid var(--border); }
+  td { padding: 11px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tr:hover td { background: #F8FAFC; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 5px; font-family: var(--mono); white-space: nowrap; }
+  .t-blue { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-border); }
+  .t-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid var(--teal-border); }
+  .t-amber { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
+  .t-rose { background: var(--rose-soft); color: var(--rose); border: 1px solid var(--rose-border); }
+  .t-violet { background: var(--violet-soft); color: var(--violet); border: 1px solid var(--violet-border); }
+  .t-gray { background: var(--subtle); color: var(--ink-2); border: 1px solid var(--border); }
+  .btn { cursor: pointer; font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink); }
+  .btn:hover { background: var(--subtle); }
+  .btn-primary { background: var(--primary); color: #FFF; border-color: var(--primary); }
+  .btn-primary:hover { background: #1E40AF; }
+  .btn-primary:disabled { background: #94A3B8; border-color: #94A3B8; cursor: not-allowed; }
+  .btn-link { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-border); }
+  .btn-link:hover { background: var(--primary); color: #FFF; }
+  .split { display: grid; grid-template-columns: 1fr 1.15fr; gap: 18px; }
+  .box { border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; background: #FAFBFC; }
+  .box h4 { font-size: 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+  .crop-box { background: #FFF; border: 1px dashed var(--border-strong); border-radius: 6px; padding: 12px; margin-bottom: 12px; text-align: center; min-height: 120px; display: flex; align-items: center; justify-content: center; }
+  .crop-box img { max-width: 100%; max-height: 240px; border-radius: 4px; }
+  .excerpt { font-family: var(--mono); font-size: 12px; color: var(--ink-2); background: #FFF; border-left: 3px solid var(--primary); padding: 10px 12px; border-radius: 0 6px 6px 0; }
+  .input { width: 100%; font-family: var(--mono); font-size: 12.5px; padding: 9px 11px; border: 1px solid var(--border-strong); border-radius: 6px; margin-bottom: 10px; background: #FFF; }
+  .preview { background: #FFF; border: 1px solid var(--border); border-radius: 6px; padding: 12px; min-height: 190px; }
+  .kv-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+  .kv { background: var(--subtle); padding: 6px 8px; border-radius: 5px; font-size: 11.5px; }
+  .kv span { display: block; color: var(--muted); font-size: 10.5px; }
+  .kv strong { font-family: var(--mono); word-break: break-all; }
+  .graph-strip { background: #FAFBFC; border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 16px; }
+  .edge-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .edge-pill { cursor: pointer; font-size: 12px; font-weight: 600; padding: 6px 11px; border-radius: 6px; border: 1px solid var(--border); background: #FFF; color: var(--ink-2); display: inline-flex; align-items: center; gap: 6px; }
+  .edge-pill.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+  .ev-card { border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; background: #FFF; }
+  .ev-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+  .mol-pair { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .mol-chip { background: var(--subtle); border: 1px solid var(--border); border-radius: 6px; padding: 7px 11px; }
+  .mol-chip.target { background: var(--teal-soft); border-color: var(--teal-border); }
+  .arg-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 12px 0; }
+  .arg-card { border: 1px solid var(--border); border-radius: 6px; padding: 12px; background: #FAFBFC; }
+  .recipe-btn { cursor: pointer; width: 100%; text-align: left; background: var(--subtle); border: 1px solid var(--border); border-radius: 6px; padding: 9px 12px; font-weight: 600; font-size: 12.5px; display: flex; justify-content: space-between; margin-top: 10px; }
+  .recipe-body { display: none; border: 1px solid var(--border); border-top: none; padding: 12px; border-radius: 0 0 6px 6px; }
+  .recipe-body.open { display: block; }
+  .toast { position: fixed; bottom: 20px; right: 20px; background: var(--ink); color: #FFF; padding: 10px 16px; border-radius: 8px; font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 50; }
+  .toast.show { opacity: 1; }
+  @media (max-width: 900px) { .split, .arg-grid, .kv-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span>LitChemForge</span>
+    <span class="tag t-blue">Companion Canvas</span>
+    <span class="ws-pill" id="wsPath">Loading workspace...</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <span class="live"><span class="dot" id="sseDot"></span><span id="sseStatus">Watchfiles SSE: Connecting</span></span>
+    <button class="btn" onclick="loadState()">Refresh</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="shell">
+    <div class="tabs">
+      <button class="tab active" data-tab="triage" onclick="switchTab('triage')">
+        1. Triage Board <span class="cnt" id="cntPapers">0</span>
+      </button>
+      <button class="tab" data-tab="pending" onclick="switchTab('pending')">
+        2. PENDING_SMILES Queue <span class="cnt warn" id="cntPending">0</span>
+      </button>
+      <button class="tab" data-tab="evidence" onclick="switchTab('evidence')">
+        3. Pairwise Evidence &amp; Recipes <span class="cnt ok" id="cntEdges">0</span>
+      </button>
+    </div>
+
+    <div class="body">
+      <!-- VIEW 1: TRIAGE BOARD -->
+      <div class="panel active" id="panel-triage">
+        <div class="filters">
+          <div class="fgroup">
+            <span class="flabel">Device Arch:</span>
+            <button class="pill active" onclick="setFilter('arch','ALL',this)">All</button>
+            <button class="pill" onclick="setFilter('arch','p-i-n',this)">p-i-n</button>
+            <button class="pill" onclick="setFilter('arch','n-i-p',this)">n-i-p</button>
+            <button class="pill" onclick="setFilter('arch','non-device',this)">non-device</button>
+          </div>
+          <div class="fgroup">
+            <span class="flabel">Primary Category:</span>
+            <button class="pill active" onclick="setFilter('cat','ALL',this)">All</button>
+            <button class="pill" onclick="setFilter('cat','SAM',this)">SAM</button>
+            <button class="pill" onclick="setFilter('cat','Passivation',this)">Passivation</button>
+            <button class="pill" onclick="setFilter('cat','Additive',this)">Additive</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Paper DOI / Title</th>
+                <th>Mounted Assets</th>
+                <th>Arch</th>
+                <th>Category &rarr; Routed Skill</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="triageBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- VIEW 2: PENDING_SMILES QUEUE -->
+      <div class="panel" id="panel-pending">
+        <div id="pendingSelector" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;"></div>
+        <div id="pendingArea"></div>
+      </div>
+
+      <!-- VIEW 3: PAIRWISE EVIDENCE -->
+      <div class="panel" id="panel-evidence">
+        <div class="graph-strip">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <strong>Within-Paper Partial-Order Graph (Target &ge; Control)</strong>
+            <span class="tag t-teal">Schema Gate: No Absolute Efficiency Metrics</span>
+          </div>
+          <div id="graphSvgWrap" style="margin-top:8px;overflow-x:auto;"></div>
+          <div class="edge-pills" id="edgePills"></div>
+        </div>
+        <div class="ev-card" id="evidenceCard"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+let STATE = { papers: [], molecules: [], comparisons: [], recipes: [], skills: [], workspace: '' };
+let filterArch = 'ALL';
+let filterCat = 'ALL';
+let selectedPendingId = null;
+let selectedEdgeId = null;
+let recipeOpen = false;
+let previewTimer = null;
+let lastPreviewValid = false;
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+}
+
+function setFilter(type, val, btn) {
+  if (type === 'arch') filterArch = val;
+  if (type === 'cat') filterCat = val;
+  btn.parentElement.querySelectorAll('.pill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTriage();
+}
+
+async function loadState() {
+  const resp = await fetch('/api/state');
+  STATE = await resp.json();
+  document.getElementById('wsPath').textContent = STATE.workspace;
+
+  const pending = STATE.molecules.filter(m => m.smiles_status === 'PENDING_SMILES');
+  document.getElementById('cntPapers').textContent = STATE.papers.length;
+  const cntP = document.getElementById('cntPending');
+  cntP.textContent = pending.length;
+  cntP.className = 'cnt ' + (pending.length > 0 ? 'warn' : 'ok');
+  document.getElementById('cntEdges').textContent = STATE.comparisons.length;
+
+  if (!selectedPendingId || !pending.some(m => m.mol_id === selectedPendingId)) {
+    selectedPendingId = pending.length ? pending[0].mol_id : null;
+  }
+  if (!selectedEdgeId || !STATE.comparisons.some(e => e.edge_id === selectedEdgeId)) {
+    selectedEdgeId = STATE.comparisons.length ? STATE.comparisons[0].edge_id : null;
+  }
+
+  renderTriage();
+  renderPending();
+  renderEvidence();
+}
+
+function molMap() {
+  const m = {};
+  for (const x of STATE.molecules) m[x.mol_id] = x;
+  return m;
+}
+
+function molLabel(id, map) {
+  const m = map[id];
+  return m && m.aliases && m.aliases.length ? m.aliases[0] : id;
+}
+
+function renderTriage() {
+  const tbody = document.getElementById('triageBody');
+  const rows = STATE.papers.filter(p =>
+    (filterArch === 'ALL' || p.triage.device_arch === filterArch) &&
+    (filterCat === 'ALL' || p.triage.primary_category === filterCat)
+  );
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px;">No papers match the current filter.</td></tr>';
+    return;
+  }
+  const mMap = molMap();
+  tbody.innerHTML = rows.map(p => {
+    const pEdges = STATE.comparisons.filter(e => e.doi === p.doi);
+    const pendingMol = STATE.molecules.find(m =>
+      m.smiles_status === 'PENDING_SMILES' &&
+      ((m.pending_evidence && m.pending_evidence.source_doi === p.doi) ||
+       pEdges.some(e => e.control_mol_id === m.mol_id || e.target_mol_id === m.mol_id))
+    );
+    const assets = ['main.pdf'];
+    if (p.assets && p.assets.si_pdf_sha256) assets.push('si.pdf');
+    const st = p.triage.status;
+    const stCls = st === 'VERIFIED' ? 't-teal' : (st === 'EXTRACTED' ? 't-amber' : 't-gray');
+    let action = '<span style="color:var(--muted);font-size:12px;">Awaiting extraction</span>';
+    if (pendingMol) {
+      action = `<button class="btn btn-link" onclick="openPending('${esc(pendingMol.mol_id)}')">Review SMILES &rarr;</button>`;
+    } else if (pEdges.length) {
+      action = `<button class="btn btn-link" onclick="openEdge('${esc(pEdges[0].edge_id)}')">View Evidence &rarr;</button>`;
+    }
+    return `<tr>
+      <td><div style="font-weight:600;">${esc(p.title)}</div><div style="font-family:var(--mono);font-size:11px;color:var(--muted);">${esc(p.doi)}</div></td>
+      <td>${assets.map(a => `<span class="tag t-gray" style="margin-right:4px;">${a}</span>`).join('')}</td>
+      <td><span class="tag t-blue">${esc(p.triage.device_arch)}</span></td>
+      <td><span class="tag t-teal">${esc(p.triage.primary_category)}</span>
+          ${(p.triage.secondary_tags || []).map(t => `<span class="tag t-gray" style="margin-left:4px;">+${esc(t)}</span>`).join('')}
+          <div style="font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:2px;">&rarr; ${esc(p.triage.routed_skill || 'unrouted')}</div></td>
+      <td><span class="tag ${stCls}">${esc(st)}</span></td>
+      <td>${action}</td>
+    </tr>`;
+  }).join('');
+}
+
+function openPending(molId) {
+  selectedPendingId = molId;
+  renderPending();
+  switchTab('pending');
+}
+
+function renderPending() {
+  const pending = STATE.molecules.filter(m => m.smiles_status === 'PENDING_SMILES');
+  const sel = document.getElementById('pendingSelector');
+  const area = document.getElementById('pendingArea');
+  if (!pending.length) {
+    sel.innerHTML = '';
+    area.innerHTML = '<div style="text-align:center;padding:42px;color:var(--teal);font-weight:600;">All molecules in this workspace are VERIFIED. Zero PENDING_SMILES items remaining.</div>';
+    return;
+  }
+  sel.innerHTML = pending.map(m =>
+    `<button class="edge-pill ${m.mol_id === selectedPendingId ? 'active' : ''}" onclick="openPending('${esc(m.mol_id)}')">${esc(m.mol_id)} · ${esc(m.aliases[0] || '')}</button>`
+  ).join('');
+
+  const mol = pending.find(m => m.mol_id === selectedPendingId) || pending[0];
+  const ev = mol.pending_evidence || {};
+  const cropHtml = ev.crop_image_path
+    ? `<img src="/api/vault/${encodeURI(ev.crop_image_path)}" alt="${esc(mol.mol_id)} crop"/>`
+    : `<span style="color:var(--muted);font-size:12.5px;">No cropped figure attached (verified via SI excerpt below).</span>`;
+
+  lastPreviewValid = false;
+  area.innerHTML = `
+    <div class="split">
+      <div class="box">
+        <h4><span>${esc(mol.mol_id)} · <code>${esc(mol.aliases.join(', '))}</code></span><span class="tag t-amber">PENDING_SMILES</span></h4>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">Source DOI: <code>${esc(ev.source_doi || '')}</code></div>
+        <div class="crop-box">${cropHtml}</div>
+        <div class="excerpt"><strong>SI Synthesis Excerpt:</strong><br>${esc(ev.si_synthesis_excerpt || 'N/A')}</div>
+      </div>
+      <div class="box">
+        <h4><span>RDKit Deterministic Gate</span><span class="tag t-blue">Live Preview</span></h4>
+        <input id="smilesBox" class="input" placeholder="Paste candidate SMILES string..." oninput="schedulePreview()"/>
+        <input id="noteBox" class="input" placeholder="Optional reviewer note (e.g., confirmed from SI NMR)..."/>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <button class="btn" onclick="testInvalidSmiles()">Test Invalid SMILES Gate</button>
+          <button class="btn btn-primary" id="commitBtn" disabled onclick="commitSmiles('${esc(mol.mol_id)}')">Verify &amp; Commit (VERIFIED)</button>
+        </div>
+        <div class="preview" id="previewBox">
+          <div style="text-align:center;color:var(--muted);padding-top:60px;">Paste a SMILES string above to run RDKit valence check, 2D SVG rendering, InChIKey deduplication, and SMARTS tagging.</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function testInvalidSmiles() {
+  const el = document.getElementById('smilesBox');
+  if (el) {
+    el.value = 'C1(C)(C)(C)(C)(C)INVALID_VALENCE';
+    runPreview();
+  }
+}
+
+function schedulePreview() {
+  clearTimeout(previewTimer);
+  previewTimer = setTimeout(runPreview, 180);
+}
+
+async function runPreview() {
+  const input = document.getElementById('smilesBox');
+  const box = document.getElementById('previewBox');
+  const btn = document.getElementById('commitBtn');
+  if (!input || !box) return;
+  const smiles = input.value.trim();
+  if (!smiles) {
+    btn.disabled = true;
+    lastPreviewValid = false;
+    box.innerHTML = '<div style="text-align:center;color:var(--muted);padding-top:60px;">Waiting for SMILES input...</div>';
+    return;
+  }
+  const resp = await fetch('/api/chem/preview', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ smiles, skill_name: 'perovskite-sam' })
+  });
+  const data = await resp.json();
+  if (!resp.ok) {
+    btn.disabled = true;
+    lastPreviewValid = false;
+    box.innerHTML = `<div style="background:var(--rose-soft);border:1px solid var(--rose-border);color:var(--rose);padding:12px;border-radius:6px;">
+      <strong>RDKit Gate Rejected (HTTP ${resp.status})</strong>
+      <div style="font-family:var(--mono);font-size:11.5px;margin-top:6px;">${esc(data.detail || 'Invalid SMILES')}</div>
+    </div>`;
+    return;
+  }
+  lastPreviewValid = true;
+  btn.disabled = false;
+  const tags = data.smarts_tags || {};
+  const dupWarn = data.existing_mol_id
+    ? `<div style="margin-top:8px;font-size:12px;color:var(--amber);">Matches existing <code>${esc(data.existing_mol_id)}</code> — committing will merge aliases and cascade-rewrite edges.</div>`
+    : '';
+  box.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+      <span class="tag t-teal">RDKit Valid · ${esc(data.molecular_formula)} (${esc(data.molecular_weight)} Da)</span>
+      <span style="font-family:var(--mono);font-size:11px;color:var(--muted);">InChIKey: ${esc(data.inchikey)}</span>
+    </div>
+    <div style="text-align:center;">${data.svg}</div>
+    <div style="font-family:var(--mono);font-size:11px;background:var(--subtle);padding:6px 8px;border-radius:5px;word-break:break-all;">${esc(data.canonical_smiles)}</div>
+    <div class="kv-grid">
+      <div class="kv"><span>Terminal (SMARTS)</span><strong>${esc(tags.terminal_group || 'unmatched')}</strong></div>
+      <div class="kv"><span>Linker (SMARTS)</span><strong>${esc(tags.linker || 'unmatched')}</strong></div>
+      <div class="kv"><span>Anchor (SMARTS)</span><strong>${esc(tags.anchor_group || 'unmatched')} ${tags.smarts_verified ? '✓' : ''}</strong></div>
+    </div>
+    ${dupWarn}`;
+}
+
+async function commitSmiles(molId) {
+  if (!lastPreviewValid) return;
+  const smiles = document.getElementById('smilesBox').value.trim();
+  const note = document.getElementById('noteBox').value.trim() || null;
+  const resp = await fetch(`/api/molecules/${encodeURIComponent(molId)}/resolve`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ smiles, reviewer_note: note })
+  });
+  const data = await resp.json();
+  if (!resp.ok) {
+    showToast('Error: ' + (data.detail || resp.status));
+    return;
+  }
+  showToast(`Verified ${data.molecule.mol_id}` + (data.upgraded_papers.length ? ` · Upgraded ${data.upgraded_papers.length} paper(s)` : ''));
+  await loadState();
+}
+
+function openEdge(edgeId) {
+  selectedEdgeId = edgeId;
+  recipeOpen = false;
+  renderEvidence();
+  switchTab('evidence');
+}
+
+function renderEvidence() {
+  const pills = document.getElementById('edgePills');
+  const card = document.getElementById('evidenceCard');
+  const svgWrap = document.getElementById('graphSvgWrap');
+  if (!STATE.comparisons.length) {
+    svgWrap.innerHTML = '';
+    pills.innerHTML = '';
+    card.innerHTML = '<div style="text-align:center;padding:36px;color:var(--muted);">No comparison edges recorded yet.</div>';
+    return;
+  }
+  const mMap = molMap();
+  const rMap = {};
+  for (const r of STATE.recipes) rMap[r.recipe_id] = r;
+
+  // Layered topological DAG layout (assigns rank by longest non-cyclic path from baselines)
+  const nodeIds = [];
+  for (const e of STATE.comparisons) {
+    if (!nodeIds.includes(e.control_mol_id)) nodeIds.push(e.control_mol_id);
+    if (!nodeIds.includes(e.target_mol_id)) nodeIds.push(e.target_mol_id);
+  }
+  const rank = {};
+  nodeIds.forEach(id => { rank[id] = 0; });
+  for (let pass = 0; pass < nodeIds.length; pass++) {
+    for (const e of STATE.comparisons) {
+      if (!e.conflict_flag && rank[e.target_mol_id] <= rank[e.control_mol_id]) {
+        rank[e.target_mol_id] = Math.min(nodeIds.length - 1, rank[e.control_mol_id] + 1);
+      }
+    }
+  }
+  const layers = {};
+  for (const id of nodeIds) {
+    const r = rank[id];
+    if (!layers[r]) layers[r] = [];
+    layers[r].push(id);
+  }
+  const layerKeys = Object.keys(layers).map(Number).sort((a, b) => a - b);
+  const maxPerLayer = Math.max(...layerKeys.map(k => layers[k].length), 1);
+  const colW = 215, rowH = 56, nodeW = 136, nodeH = 32;
+  const width = Math.max(580, layerKeys.length * colW + 40);
+  const height = Math.max(106, maxPerLayer * rowH + 34);
+  const pos = {};
+  layerKeys.forEach((k, colIdx) => {
+    const colNodes = layers[k];
+    const startY = (height - colNodes.length * rowH) / 2 + 12;
+    colNodes.forEach((id, rowIdx) => {
+      pos[id] = { x: 24 + colIdx * colW, y: startY + rowIdx * rowH };
+    });
+  });
+
+  const ga = STATE.graph_analysis || {};
+  const diagBadges = [
+    `<span class="tag t-blue">Nodes: ${ga.node_count ?? nodeIds.length}</span>`,
+    `<span class="tag t-teal">Edges: ${ga.edge_count ?? STATE.comparisons.length}</span>`,
+    (ga.direct_conflict_pairs && ga.direct_conflict_pairs.length)
+      ? `<span class="tag t-amber">Direct Conflicts: ${ga.direct_conflict_pairs.length}</span>` : '',
+    (ga.transitive_cycles && ga.transitive_cycles.length)
+      ? `<span class="tag t-rose">Transitive Cycles: ${ga.transitive_cycles.length}</span>` : '',
+    (ga.tradeoff_pairs && ga.tradeoff_pairs.length)
+      ? `<span class="tag t-violet">Trade-offs: ${ga.tradeoff_pairs.length}</span>` : ''
+  ].filter(Boolean).join(' ');
+  const cycleNote = `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">${diagBadges}</div>`;
+
+  let edgesSvg = `<defs>
+    <marker id="arr-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#0F766E"/></marker>
+    <marker id="arr-cf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#B45309"/></marker>
+  </defs>`;
+  for (const e of STATE.comparisons) {
+    const a = pos[e.control_mol_id], b = pos[e.target_mol_id];
+    const stroke = e.conflict_flag ? '#B45309' : '#0F766E';
+    const dash = e.conflict_flag ? 'stroke-dasharray="4 3"' : '';
+    const marker = e.conflict_flag ? 'url(#arr-cf)' : 'url(#arr-ok)';
+    const x1 = a.x + nodeW, y1 = a.y + nodeH / 2;
+    const x2 = b.x, y2 = b.y + nodeH / 2;
+    const dx = Math.abs(x2 - x1);
+    if (a.x <= b.x && a.x !== b.x) {
+      const cx1 = x1 + Math.max(28, dx * 0.45), cx2 = x2 - Math.max(28, dx * 0.45);
+      edgesSvg += `<path d="M ${x1} ${y1} C ${cx1} ${y1}, ${cx2} ${y2}, ${x2} ${y2}" fill="none" stroke="${stroke}" stroke-width="2" ${dash} marker-end="${marker}"/>`;
+    } else {
+      const midX = (a.x + b.x + nodeW) / 2;
+      const bendY = Math.min(a.y, b.y) - 18;
+      edgesSvg += `<path d="M ${a.x + nodeW / 2} ${a.y} Q ${midX} ${bendY} ${b.x + nodeW / 2} ${b.y}" fill="none" stroke="${stroke}" stroke-width="2" ${dash} marker-end="${marker}"/>`;
+    }
+  }
+  let nodesSvg = '';
+  for (const id of nodeIds) {
+    const p = pos[id];
+    const lbl = molLabel(id, mMap);
+    const m = mMap[id];
+    const isPending = m && m.smiles_status === 'PENDING_SMILES';
+    const stroke = isPending ? '#B45309' : '#1D4ED8';
+    const fill = isPending ? '#FFFBEB' : '#FFFFFF';
+    nodesSvg += `<rect x="${p.x}" y="${p.y}" width="${nodeW}" height="${nodeH}" rx="7" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>
+      <text x="${p.x + nodeW / 2}" y="${p.y + 20}" text-anchor="middle" font-size="12" font-family="monospace" font-weight="700" fill="#0F172A">${esc(lbl)}</text>`;
+  }
+  svgWrap.innerHTML = `${cycleNote}<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${edgesSvg}${nodesSvg}</svg>`;
+
+  pills.innerHTML = STATE.comparisons.map(e => `
+    <button class="edge-pill ${e.edge_id === selectedEdgeId ? 'active' : ''}" onclick="openEdge('${esc(e.edge_id)}')">
+      ${esc(molLabel(e.control_mol_id, mMap))} &rarr; ${esc(molLabel(e.target_mol_id, mMap))}
+      ${e.conflict_flag ? '<span class="tag t-amber">CONFLICT</span>' : ''}
+    </button>
+  `).join('');
+
+  const e = STATE.comparisons.find(x => x.edge_id === selectedEdgeId) || STATE.comparisons[0];
+  const tgt = mMap[e.target_mol_id];
+  const ann = tgt && tgt.domain_annotations ? Object.values(tgt.domain_annotations)[0] : null;
+  const rec = e.recipe_ref_id ? rMap[e.recipe_ref_id] : null;
+  const sd = e.structural_delta || null;
+  const conflictAttr = (ga.conflict_attributions || []).find(
+    c => c.forward_edge.edge_id === e.edge_id || c.reverse_edge.edge_id === e.edge_id
+  );
+
+  card.innerHTML = `
+    <div class="ev-top">
+      <div class="mol-pair">
+        <div class="mol-chip"><div style="font-size:10px;color:var(--muted);font-weight:700;">CONTROL</div><div style="font-family:var(--mono);font-weight:700;">${esc(molLabel(e.control_mol_id, mMap))}</div></div>
+        <span class="tag t-teal">Target &ge; Control</span>
+        <span class="tag t-violet">${esc(e.comparison_scope || 'OVERALL')}</span>
+        <div class="mol-chip target"><div style="font-size:10px;color:var(--muted);font-weight:700;">TARGET · ${esc(tgt ? tgt.smiles_status : '')}</div><div style="font-family:var(--mono);font-weight:700;">${esc(molLabel(e.target_mol_id, mMap))}</div></div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-family:var(--mono);font-size:11.5px;color:var(--muted);">${esc(e.doi)} · ${esc(e.skill_version)}</div>
+        <div style="margin-top:4px;">
+          ${e.context && e.context.perovskite_bandgap_ev ? `<span class="tag t-gray">${e.context.perovskite_bandgap_ev} eV</span>` : ''}
+          ${e.context && e.context.deposition_method ? `<span class="tag t-gray" style="margin-left:4px;">${esc(e.context.deposition_method)}</span>` : ''}
+          ${e.conflict_flag ? '<span class="tag t-amber" style="margin-left:4px;">CONFLICT_CONTEXT</span>' : ''}
+        </div>
+      </div>
+    </div>
+    ${sd ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center;">
+      <span style="font-size:12px;font-weight:700;color:var(--muted);">RDKit Structural Delta:</span>
+      <span class="tag t-blue">${esc(sd.pair_class)}</span>
+      <span class="tag t-gray">Tanimoto: ${sd.tanimoto_similarity}</span>
+      <span class="tag t-gray">MCS: ${Math.round(sd.mcs_coverage * 100)}%</span>
+      <span class="tag t-gray">&Delta;MW: ${sd.delta_mw >= 0 ? '+' : ''}${sd.delta_mw}</span>
+      <span class="tag t-gray">&Delta;cLogP: ${sd.delta_clogp >= 0 ? '+' : ''}${sd.delta_clogp}</span>
+      <span class="tag t-gray">&Delta;TPSA: ${sd.delta_tpsa >= 0 ? '+' : ''}${sd.delta_tpsa}</span>
+    </div>` : ''}
+    ${conflictAttr ? `<div style="background:var(--amber-soft);border:1px solid var(--amber-border);padding:10px 12px;border-radius:6px;margin-bottom:12px;font-size:12.5px;color:#78350F;">
+      <strong>Automatic Conflict Attribution (${esc(conflictAttr.comparison_scope)}):</strong>
+      ${conflictAttr.context_diffs.length ? conflictAttr.context_diffs.map(d => `<span class="tag t-amber" style="margin-left:6px;">${esc(d)}</span>`).join('') : 'No recorded context metadata differences.'}
+    </div>` : ''}
+    ${ann ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center;">
+      <span style="font-size:12px;font-weight:700;color:var(--muted);">Secondary Breakdown:</span>
+      ${ann.terminal_group ? `<span class="tag t-blue">Terminal: ${esc(ann.terminal_group)}</span>` : ''}
+      ${ann.linker ? `<span class="tag t-violet">Linker: ${esc(ann.linker)}</span>` : ''}
+      ${ann.anchor_group ? `<span class="tag t-teal">Anchor: ${esc(ann.anchor_group)} ${ann.smarts_verified ? '✓' : ''}</span>` : ''}
+    </div>` : ''}
+    <div style="background:#F8FAFC;border:1px solid var(--border);padding:10px 12px;border-radius:6px;font-size:13px;">
+      <strong>Design Delta: </strong>${esc(e.design_delta)}
+    </div>
+    <div class="arg-grid">
+      ${e.arguments.map((a, i) => `
+        <div class="arg-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="tag t-blue">${esc(a.mechanism_tag)}</span>
+            <span style="font-family:var(--mono);font-size:11px;color:var(--muted);">Arg #${i + 1}</span>
+          </div>
+          <p style="margin:8px 0 10px;">${esc(a.summary)}</p>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            ${a.evidence_anchors.map(anc => `<span class="tag t-teal">${esc(anc)}</span>`).join('')}
+          </div>
+        </div>
+      `).join('')}
+    </div>
+    ${rec ? `
+      <button class="recipe-btn" onclick="recipeOpen=!recipeOpen;renderEvidence();">
+        <span>Recipe Diff Snapshot (${esc(rec.recipe_id)})</span><span>${recipeOpen ? '▲' : '▼'}</span>
+      </button>
+      <div class="recipe-body ${recipeOpen ? 'open' : ''}">
+        <div class="kv-grid">
+          <div class="kv"><span>Substrate</span><strong>${esc(rec.substrate || '-')}</strong></div>
+          <div class="kv"><span>Solvent</span><strong>${esc(rec.solvent || '-')}</strong></div>
+          <div class="kv"><span>Concentration</span><strong>${esc(rec.concentration_mg_ml || '-')}</strong></div>
+          <div class="kv"><span>Deposition</span><strong>${esc(rec.deposition || '-')}</strong></div>
+          <div class="kv"><span>Annealing</span><strong>${esc(rec.annealing || '-')}</strong></div>
+          <div class="kv"><span>Washing</span><strong>${esc(rec.washing_step || '-')}</strong></div>
+        </div>
+        ${rec.control_vs_target_diff ? `<div style="margin-top:10px;background:var(--amber-soft);border:1px solid var(--amber-border);padding:8px 10px;border-radius:6px;font-size:12.5px;"><strong>Control vs. Target Diff: </strong>${esc(rec.control_vs_target_diff)}</div>` : ''}
+      </div>` : ''}
+  `;
+}
+
+function connectSSE() {
+  const es = new EventSource('/api/events');
+  es.addEventListener('connected', () => {
+    document.getElementById('sseStatus').textContent = 'Watchfiles SSE: Live';
+  });
+  es.addEventListener('reload', () => {
+    loadState();
+    showToast('Workspace updated — reloaded from db/*.jsonl');
+  });
+  es.onerror = () => {
+    document.getElementById('sseStatus').textContent = 'Watchfiles SSE: Reconnecting...';
+  };
+}
+
+loadState();
+connectSSE();
+</script>
+</body>
+</html>
